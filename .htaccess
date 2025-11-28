@@ -1,0 +1,41 @@
+# ==========================================
+# Sci-Bono TMS - Root .htaccess
+# ==========================================
+# Redirect all requests to public directory
+# ==========================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redirect all requests to public directory
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# ==========================================
+# Block Access to Sensitive Files
+# ==========================================
+
+# Block access to .env files
+<FilesMatch "^\.env">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to composer files
+<FilesMatch "(composer\.json|composer\.lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to .git directory
+<DirectoryMatch "^\.|\/\.git">
+    Order allow,deny
+    Deny from all
+</DirectoryMatch>
+
+# Block access to README and documentation
+<FilesMatch "(README|CLAUDE|CHANGELOG|LICENSE)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
