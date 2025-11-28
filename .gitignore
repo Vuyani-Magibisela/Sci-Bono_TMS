@@ -1,0 +1,44 @@
+# Dependencies
+/vendor/
+
+# Environment
+.env
+.env.backup
+
+# Storage (keep .gitkeep files)
+storage/logs/*
+!storage/logs/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+storage/sessions/*
+!storage/sessions/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/uploads/**/*
+!storage/uploads/**/.gitkeep
+storage/certificates/*
+!storage/certificates/.gitkeep
+storage/temp/*
+!storage/temp/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# Composer
+composer.lock
+composer.phar
+
+# Logs and databases
+*.log
+*.sql
+*.sqlite
+
+# Backup files
+*.bak
+*.swp
+*~
