@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sci-Bono Design System | Developer Guide</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Prism.js for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+
+    <!-- Import Existing Project CSS -->
+    <link rel="stylesheet" href="../public/assets/css/main.css">
+    <link rel="stylesheet" href="../public/assets/css/NotificationSystem.css">
+    <link rel="stylesheet" href="../public/assets/css/ContactSection.css">
+
+    <style>
+        /* Design System Specific Styles */
+        body {
+            background-color: var(--sb-light);
+            margin: 0;
+            padding: 0;
+        }
+
+        .ds-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .ds-sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            background-color: var(--sb-dark);
+            color: var(--sb-light);
+            overflow-y: auto;
+            padding: 2rem 0;
+            box-shadow: var(--shadow-deep);
+            z-index: 100;
+        }
+
+        .ds-logo {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .ds-logo h1 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--sb-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .ds-logo p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin: 0;
+        }
+
+        .ds-search {
+            padding: 0 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ds-search input {
+            width: 100%;
+            padding: 0.6rem;
+            background-color: var(--panel-gray);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            color: var(--sb-light);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+        }
+
+        .ds-search input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .ds-search input:focus {
+            outline: none;
+            border-color: var(--sb-secondary);
+            box-shadow: 0 0 5px rgba(0, 181, 226, 0.3);
+        }
+
+        .ds-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .ds-nav-section {
+            margin-bottom: 1rem;
+        }
+
+        .ds-nav-title {
+            padding: 0.75rem 1.5rem;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--sb-accent);
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ds-nav-title i {
+            font-size: 0.7rem;
+            transition: transform 0.3s ease;
+        }
+
+        .ds-nav-title.collapsed i {
+            transform: rotate(-90deg);
+        }
+
+        .ds-nav-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 500px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .ds-nav-items.collapsed {
+            max-height: 0;
+        }
+
+        .ds-nav-items a {
+            display: block;
+            padding: 0.6rem 1.5rem 0.6rem 2.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .ds-nav-items a:hover {
+            color: var(--sb-secondary);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .ds-nav-items a.active {
+            color: var(--sb-secondary);
+            background-color: rgba(0, 181, 226, 0.1);
+            border-left-color: var(--sb-secondary);
+        }
+
+        /* Main Content */
+        .ds-main {
+            padding: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--sb-light);
+        }
+
+        .ds-section {
+            margin-bottom: 5rem;
+            scroll-margin-top: 2rem;
+        }
+
+        .ds-section-title {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--sb-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--sb-accent);
+        }
+
+        .ds-section-description {
+            font-size: 1.1rem;
+            color: var(--sb-dark);
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .ds-subsection {
+            margin-bottom: 3rem;
+        }
+
+        .ds-subsection-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--sb-primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Color Swatches */
+        .ds-color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .ds-color-item {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .ds-color-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-deep);
+        }
+
+        .ds-color-swatch {
+            height: 120px;
+            position: relative;
+        }
+
+        .ds-color-info {
+            padding: 1rem;
+        }
+
+        .ds-color-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--sb-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .ds-color-values {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .ds-color-value {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+            color: #666;
+        }
+
+        .ds-color-value-label {
+            font-weight: 600;
+        }
+
+        .ds-copy-feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .ds-copy-feedback.show {
+            opacity: 1;
+        }
+
+        /* Typography Examples */
+        .ds-type-example {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .ds-type-specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .ds-type-spec {
+            font-family: 'Courier New', monospace;
+        }
+
+        .ds-type-spec strong {
+            display: block;
+            color: var(--sb-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        /* Component Demo */
+        .ds-demo-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .ds-demo-area {
+            background-color: var(--sb-light);
+            padding: 3rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            min-height: 150px;
+        }
+
+        .ds-demo-area.dark-bg {
+            background-color: var(--sb-dark);
+        }
+
+        .ds-demo-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: var(--sb-light);
+            border-radius: 5px;
+        }
+
+        .ds-demo-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .ds-demo-control input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Code Blocks */
+        .ds-code-block {
+            position: relative;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #2d2d2d;
+        }
+
+        .ds-code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background-color: #1e1e1e;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ds-code-tabs {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .ds-code-tab {
+            padding: 0.4rem 0.8rem;
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: var(--font-sans);
+            transition: all 0.2s ease;
+        }
+
+        .ds-code-tab.active {
+            background-color: var(--sb-primary);
+            color: white;
+        }
+
+        .ds-code-tab:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .ds-copy-btn {
+            padding: 0.4rem 1rem;
+            background-color: var(--sb-secondary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .ds-copy-btn:hover {
+            background-color: var(--sb-accent);
+            transform: translateY(-1px);
+        }
+
+        .ds-copy-btn.copied {
+            background-color: #4CAF50;
+        }
+
+        .ds-code-content {
+            position: relative;
+        }
+
+        .ds-code-panel {
+            display: none;
+        }
+
+        .ds-code-panel.active {
+            display: block;
+        }
+
+        pre {
+            margin: 0;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        pre code {
+            font-family: 'Courier New', Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Usage Guidelines */
+        .ds-usage {
+            background-color: #e8f4f8;
+            border-left: 4px solid var(--sb-secondary);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 5px;
+        }
+
+        .ds-usage h4 {
+            font-family: var(--font-display);
+            color: var(--sb-primary);
+            margin-bottom: 1rem;
+        }
+
+        .ds-usage ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .ds-usage li {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+
+        /* Accessibility Badge */
+        .ds-accessibility-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        /* Responsive Table */
+        .ds-table {
+            width: 100%;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .ds-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .ds-table th {
+            background-color: var(--sb-primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-family: var(--font-display);
+        }
+
+        .ds-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .ds-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .ds-table code {
+            background-color: var(--sb-light);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Back to Top Button */
+        .ds-back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: var(--sb-primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-deep);
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .ds-back-to-top.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .ds-back-to-top:hover {
+            background-color: var(--sb-secondary);
+            transform: translateY(-5px);
+        }
+
+        /* Spacing Examples */
+        .ds-spacing-example {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .ds-spacing-ruler {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .ds-spacing-box {
+            background-color: var(--sb-secondary);
+            height: 40px;
+            border-radius: 5px;
+        }
+
+        .ds-spacing-label {
+            margin-left: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Shadow Examples */
+        .ds-shadow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .ds-shadow-item {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .ds-shadow-item h4 {
+            font-family: var(--font-display);
+            margin-bottom: 0.5rem;
+            color: var(--sb-primary);
+        }
+
+        .ds-shadow-item code {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .ds-container {
+                grid-template-columns: 1fr;
+            }
+
+            .ds-sidebar {
+                position: fixed;
+                left: -280px;
+                transition: left 0.3s ease;
+                z-index: 1000;
+            }
+
+            .ds-sidebar.show {
+                left: 0;
+            }
+
+            .ds-main {
+                padding: 2rem;
+            }
+
+            .ds-mobile-toggle {
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                width: 50px;
+                height: 50px;
+                background-color: var(--sb-primary);
+                color: white;
+                border: none;
+                border-radius: 50%;
+                cursor: pointer;
+                font-size: 1.2rem;
+                box-shadow: var(--shadow-deep);
+                z-index: 999;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .ds-main {
+                padding: 1.5rem;
+            }
+
+            .ds-section-title {
+                font-size: 2rem;
+            }
+
+            .ds-subsection-title {
+                font-size: 1.5rem;
+            }
+
+            .ds-color-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ds-demo-area {
+                padding: 2rem 1rem;
+            }
+        }
+
+        /* Mobile Menu Toggle (only visible on mobile) */
+        .ds-mobile-toggle {
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .ds-mobile-toggle {
+                display: block;
+            }
+        }
+
+        /* Sidebar Overlay */
+        .ds-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .ds-overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="ds-mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="ds-overlay" id="overlay"></div>
+
+    <div class="ds-container">
+        <!-- Sidebar Navigation -->
+        <aside class="ds-sidebar" id="sidebar">
+            <div class="ds-logo">
+                <h1>Design System</h1>
+                <p>Sci-Bono 3D Digital Twin</p>
+            </div>
+
+            <div class="ds-search">
+                <input type="text" id="searchInput" placeholder="Search components...">
+            </div>
+
+            <nav>
+                <ul class="ds-nav">
+                    <li class="ds-nav-section">
+                        <div class="ds-nav-title">
+                            Introduction
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <ul class="ds-nav-items">
+                            <li><a href="#overview">Overview</a></li>
+                            <li><a href="#getting-started">Getting Started</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="ds-nav-section">
+                        <div class="ds-nav-title">
+                            Foundation
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <ul class="ds-nav-items">
+                            <li><a href="#colors">Colors</a></li>
+                            <li><a href="#typography">Typography</a></li>
+                            <li><a href="#spacing">Spacing</a></li>
+                            <li><a href="#shadows">Shadows & Effects</a></li>
+                            <li><a href="#glassmorphism">Glassmorphism</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="ds-nav-section">
+                        <div class="ds-nav-title">
+                            Components
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <ul class="ds-nav-items">
+                            <li><a href="#buttons">Buttons</a></li>
+                            <li><a href="#forms">Forms & Inputs</a></li>
+                            <li><a href="#cards">Cards</a></li>
+                            <li><a href="#navigation">Navigation</a></li>
+                            <li><a href="#notifications">Notifications</a></li>
+                            <li><a href="#timeline">Timeline</a></li>
+                            <li><a href="#team-members">Team Members</a></li>
+                            <li><a href="#footer">Footer</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="ds-nav-section">
+                        <div class="ds-nav-title">
+                            Guidelines
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <ul class="ds-nav-items">
+                            <li><a href="#accessibility">Accessibility</a></li>
+                            <li><a href="#responsive">Responsive Design</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="ds-main">
+            <!-- Overview Section -->
+            <section id="overview" class="ds-section">
+                <h1 class="ds-section-title">Sci-Bono Design System</h1>
+                <p class="ds-section-description">
+                    Welcome to the Sci-Bono 3D Digital Twin Project design system. This comprehensive guide provides developers
+                    with all the design tokens, components, and patterns used throughout the project. The design system ensures
+                    consistency, maintains brand identity, and accelerates development.
+                </p>
+
+                <div class="ds-usage">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li><strong>Dark Mode Aesthetic:</strong> Futuristic design with glassmorphism and glow effects</li>
+                        <li><strong>Interactive Components:</strong> Live demos with copy-paste code snippets</li>
+                        <li><strong>Responsive Design:</strong> Mobile-first approach with documented breakpoints</li>
+                        <li><strong>Accessibility:</strong> WCAG 2.1 AA compliant components</li>
+                        <li><strong>3D Visual Language:</strong> Transform effects and dynamic animations</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Getting Started Section -->
+            <section id="getting-started" class="ds-section">
+                <h2 class="ds-section-title">Getting Started</h2>
+                <p class="ds-section-description">
+                    To use this design system in your project, import the main CSS file and follow the component patterns
+                    documented below. All components are built using CSS custom properties (variables) for easy theming.
+                </p>
+
+                <div class="ds-code-block">
+                    <div class="ds-code-header">
+                        <div class="ds-code-tabs">
+                            <button class="ds-code-tab active" data-tab="html-setup">HTML</button>
+                        </div>
+                        <button class="ds-copy-btn" data-copy-target="setup-code">Copy</button>
+                    </div>
+                    <div class="ds-code-content">
+                        <div id="html-setup" class="ds-code-panel active">
+                            <pre><code class="language-markup" id="setup-code">&lt;!-- Google Fonts --&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet"&gt;
+
+&lt;!-- Font Awesome --&gt;
+&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"&gt;
+
+&lt;!-- Main CSS --&gt;
+&lt;link rel="stylesheet" href="assets/css/main.css"&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Colors Section -->
+            <section id="colors" class="ds-section">
+                <h2 class="ds-section-title">Colors</h2>
+                <p class="ds-section-description">
+                    The Sci-Bono color palette is inspired by the brand's identity, combining deep blues with bright accents
+                    to create a futuristic, technology-focused aesthetic. All colors are defined as CSS custom properties.
+                </p>
+
+                <h3 class="ds-subsection-title">Brand Colors</h3>
+                <div class="ds-color-grid">
+                    <div class="ds-color-item" data-color="#004990">
+                        <div class="ds-color-swatch" style="background-color: #004990;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Primary</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#004990</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--sb-primary</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-color-item" data-color="#00b5e2">
+                        <div class="ds-color-swatch" style="background-color: #00b5e2;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Secondary</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#00b5e2</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--sb-secondary</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-color-item" data-color="#f8b133">
+                        <div class="ds-color-swatch" style="background-color: #f8b133;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Accent</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#f8b133</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--sb-accent</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-color-item" data-color="#1a1a1a">
+                        <div class="ds-color-swatch" style="background-color: #1a1a1a;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Dark</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#1a1a1a</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--sb-dark</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-color-item" data-color="#f5f7fa">
+                        <div class="ds-color-swatch" style="background-color: #f5f7fa; border: 1px solid #ddd;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Light</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#f5f7fa</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--sb-light</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="ds-subsection-title">Extended Colors</h3>
+                <div class="ds-color-grid">
+                    <div class="ds-color-item" data-color="#00ffb3">
+                        <div class="ds-color-swatch" style="background-color: #00ffb3;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Neon Green</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#00ffb3</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--neon-green</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-color-item" data-color="#6a00ff">
+                        <div class="ds-color-swatch" style="background-color: #6a00ff;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Violet Glow</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#6a00ff</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--violet-glow</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-color-item" data-color="#2a2a2a">
+                        <div class="ds-color-swatch" style="background-color: #2a2a2a;">
+                            <div class="ds-copy-feedback">Copied!</div>
+                        </div>
+                        <div class="ds-color-info">
+                            <div class="ds-color-name">Panel Gray</div>
+                            <div class="ds-color-values">
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">HEX:</span>
+                                    <span>#2a2a2a</span>
+                                </div>
+                                <div class="ds-color-value">
+                                    <span class="ds-color-value-label">VAR:</span>
+                                    <span>--panel-gray</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ds-usage">
+                    <h4>Usage Guidelines</h4>
+                    <ul>
+                        <li><strong>Primary:</strong> Use for main headings, primary actions, and brand presence</li>
+                        <li><strong>Secondary:</strong> Use for interactive elements, links, and highlights</li>
+                        <li><strong>Accent:</strong> Use for call-to-action buttons and important highlights</li>
+                        <li><strong>Dark:</strong> Use for backgrounds, text, and dark sections</li>
+                        <li><strong>Light:</strong> Use for light backgrounds and light-colored text on dark backgrounds</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Typography Section -->
+            <section id="typography" class="ds-section">
+                <h2 class="ds-section-title">Typography</h2>
+                <p class="ds-section-description">
+                    The typography system uses two font families: Inter for body text and Orbitron for headings.
+                    This combination creates a modern, futuristic aesthetic while maintaining excellent readability.
+                </p>
+
+                <h3 class="ds-subsection-title">Font Families</h3>
+                <div class="ds-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usage</th>
+                                <th>Font Family</th>
+                                <th>CSS Variable</th>
+                                <th>Weights</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Body Text</td>
+                                <td>Inter</td>
+                                <td><code>--font-sans</code></td>
+                                <td>300, 400, 500, 600, 700</td>
+                            </tr>
+                            <tr>
+                                <td>Headings</td>
+                                <td>Orbitron</td>
+                                <td><code>--font-display</code></td>
+                                <td>400, 500, 600, 700</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="ds-subsection-title">Heading Hierarchy</h3>
+
+                <div class="ds-type-example">
+                    <h1>Heading 1 - Main Page Title</h1>
+                    <div class="ds-type-specs">
+                        <div class="ds-type-spec"><strong>Font:</strong> Orbitron</div>
+                        <div class="ds-type-spec"><strong>Size:</strong> 3rem (48px)</div>
+                        <div class="ds-type-spec"><strong>Weight:</strong> 700</div>
+                        <div class="ds-type-spec"><strong>Usage:</strong> Hero titles only</div>
+                    </div>
+                </div>
+
+                <div class="ds-type-example">
+                    <h2>Heading 2 - Section Title</h2>
+                    <div class="ds-type-specs">
+                        <div class="ds-type-spec"><strong>Font:</strong> Orbitron</div>
+                        <div class="ds-type-spec"><strong>Size:</strong> 2.5rem (40px)</div>
+                        <div class="ds-type-spec"><strong>Weight:</strong> 600</div>
+                        <div class="ds-type-spec"><strong>Usage:</strong> Major sections</div>
+                    </div>
+                </div>
+
+                <div class="ds-type-example">
+                    <h3>Heading 3 - Subsection Title</h3>
+                    <div class="ds-type-specs">
+                        <div class="ds-type-spec"><strong>Font:</strong> Orbitron</div>
+                        <div class="ds-type-spec"><strong>Size:</strong> 1.8rem (28.8px)</div>
+                        <div class="ds-type-spec"><strong>Weight:</strong> 600</div>
+                        <div class="ds-type-spec"><strong>Usage:</strong> Subsections</div>
+                    </div>
+                </div>
+
+                <div class="ds-type-example">
+                    <h4>Heading 4 - Component Title</h4>
+                    <div class="ds-type-specs">
+                        <div class="ds-type-spec"><strong>Font:</strong> Orbitron</div>
+                        <div class="ds-type-spec"><strong>Size:</strong> 1.5rem (24px)</div>
+                        <div class="ds-type-spec"><strong>Weight:</strong> 600</div>
+                        <div class="ds-type-spec"><strong>Usage:</strong> Cards, components</div>
+                    </div>
+                </div>
+
+                <div class="ds-type-example">
+                    <p style="font-size: 1.2rem; margin: 0;">Body Text Large - Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    <div class="ds-type-specs">
+                        <div class="ds-type-spec"><strong>Font:</strong> Inter</div>
+                        <div class="ds-type-spec"><strong>Size:</strong> 1.2rem (19.2px)</div>
+                        <div class="ds-type-spec"><strong>Weight:</strong> 400</div>
+                        <div class="ds-type-spec"><strong>Line Height:</strong> 1.6</div>
+                    </div>
+                </div>
+
+                <div class="ds-type-example">
+                    <p style="margin: 0;">Body Text Regular - Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+                    <div class="ds-type-specs">
+                        <div class="ds-type-spec"><strong>Font:</strong> Inter</div>
+                        <div class="ds-type-spec"><strong>Size:</strong> 1rem (16px)</div>
+                        <div class="ds-type-spec"><strong>Weight:</strong> 400</div>
+                        <div class="ds-type-spec"><strong>Line Height:</strong> 1.6</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Spacing Section -->
+            <section id="spacing" class="ds-section">
+                <h2 class="ds-section-title">Spacing</h2>
+                <p class="ds-section-description">
+                    Consistent spacing creates visual rhythm and hierarchy. The spacing system uses rem units for accessibility.
+                </p>
+
+                <div class="ds-spacing-example">
+                    <h3 class="ds-subsection-title">Container</h3>
+                    <div class="ds-spacing-ruler">
+                        <div class="ds-spacing-box" style="width: 1200px; max-width: 100%;"></div>
+                        <div class="ds-spacing-label">max-width: 1200px</div>
+                    </div>
+                    <div class="ds-spacing-ruler">
+                        <div class="ds-spacing-box" style="width: 96px;"></div>
+                        <div class="ds-spacing-label">padding: 0 1.5rem (24px)</div>
+                    </div>
+                </div>
+
+                <div class="ds-spacing-example">
+                    <h3 class="ds-subsection-title">Section Padding</h3>
+                    <div class="ds-spacing-ruler">
+                        <div class="ds-spacing-box" style="width: 256px;"></div>
+                        <div class="ds-spacing-label">padding: 4rem 0 (64px)</div>
+                    </div>
+                </div>
+
+                <div class="ds-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Element</th>
+                                <th>Spacing</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Container Max Width</td>
+                                <td><code>max-width</code></td>
+                                <td>1200px</td>
+                            </tr>
+                            <tr>
+                                <td>Container Padding</td>
+                                <td><code>padding</code></td>
+                                <td>0 1.5rem (24px)</td>
+                            </tr>
+                            <tr>
+                                <td>Section Padding</td>
+                                <td><code>padding</code></td>
+                                <td>4rem 0 (64px)</td>
+                            </tr>
+                            <tr>
+                                <td>Element Margin</td>
+                                <td><code>margin-bottom</code></td>
+                                <td>1rem (16px)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Shadows & Effects Section -->
+            <section id="shadows" class="ds-section">
+                <h2 class="ds-section-title">Shadows & Effects</h2>
+                <p class="ds-section-description">
+                    Shadows and effects add depth and dimension to the interface, creating a modern 3D aesthetic.
+                </p>
+
+                <div class="ds-shadow-grid">
+                    <div class="ds-shadow-item" style="box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);">
+                        <h4>Deep Shadow</h4>
+                        <p>Used for cards, modals, and elevated elements</p>
+                        <code>--shadow-deep<br>0 4px 30px rgba(0, 0, 0, 0.3)</code>
+                    </div>
+
+                    <div class="ds-shadow-item" style="box-shadow: 0 0 20px #00b5e2;">
+                        <h4>Glow Effect</h4>
+                        <p>Used for interactive elements and highlights</p>
+                        <code>--shadow-glow<br>0 0 20px var(--sb-secondary)</code>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glassmorphism Section -->
+            <section id="glassmorphism" class="ds-section">
+                <h2 class="ds-section-title">Glassmorphism</h2>
+                <p class="ds-section-description">
+                    Glassmorphism is a key design pattern used throughout the project, creating semi-transparent
+                    elements with blur effects for a modern, futuristic aesthetic.
+                </p>
+
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area dark-bg">
+                        <div style="
+                            padding: 2rem 3rem;
+                            background: rgba(26, 26, 26, 0.7);
+                            backdrop-filter: blur(10px);
+                            border-radius: 15px;
+                            border: 1px solid rgba(255, 255, 255, 0.08);
+                            color: white;
+                            text-align: center;
+                        ">
+                            <h3 style="margin-bottom: 0.5rem;">Glassmorphism Card</h3>
+                            <p style="margin: 0;">Semi-transparent background with blur effect</p>
+                        </div>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="glass-css">CSS</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="glass-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="glass-css" class="ds-code-panel active">
+                                <pre><code class="language-css" id="glass-code">.glass-card {
+  background: rgba(26, 26, 26, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  border: 1px solid var(--glass-highlight);
+  box-shadow: var(--shadow-deep);
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Buttons Section -->
+            <section id="buttons" class="ds-section">
+                <h2 class="ds-section-title">Buttons</h2>
+                <p class="ds-section-description">
+                    Buttons are interactive elements that trigger actions. The design system includes several button variants
+                    for different use cases.
+                </p>
+
+                <h3 class="ds-subsection-title">CTA Button</h3>
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area dark-bg">
+                        <button class="cta-button" id="demo-cta-btn">Explore the Project</button>
+                    </div>
+
+                    <div class="ds-demo-controls">
+                        <div class="ds-demo-control">
+                            <input type="checkbox" id="cta-disabled">
+                            <label for="cta-disabled">Disabled</label>
+                        </div>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="cta-html">HTML</button>
+                                <button class="ds-code-tab" data-tab="cta-css">CSS</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="cta-html-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="cta-html" class="ds-code-panel active">
+                                <pre><code class="language-markup" id="cta-html-code">&lt;button class="cta-button"&gt;Explore the Project&lt;/button&gt;</code></pre>
+                            </div>
+                            <div id="cta-css" class="ds-code-panel">
+                                <pre><code class="language-css" id="cta-css-code">.cta-button {
+  display: inline-block;
+  padding: 1rem 2rem;
+  background-color: transparent;
+  color: var(--sb-light);
+  font-weight: 700;
+  border: 2px solid var(--sb-secondary);
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 0 10px var(--sb-secondary);
+}
+
+.cta-button:hover {
+  background-color: var(--sb-accent);
+  border-color: var(--sb-accent);
+  color: var(--sb-dark);
+  box-shadow: 0 0 20px var(--sb-accent);
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-usage">
+                        <h4>Usage Guidelines</h4>
+                        <ul>
+                            <li>Use for primary call-to-action buttons in hero sections</li>
+                            <li>Transparent background with cyan border creates visual interest</li>
+                            <li>Hover state changes to golden yellow accent color</li>
+                            <li>Glow effect enhances the futuristic aesthetic</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="ds-subsection-title">Submit Button</h3>
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area">
+                        <button class="submit-btn" id="demo-submit-btn">Send Message</button>
+                    </div>
+
+                    <div class="ds-demo-controls">
+                        <div class="ds-demo-control">
+                            <input type="checkbox" id="submit-disabled">
+                            <label for="submit-disabled">Disabled</label>
+                        </div>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="submit-html">HTML</button>
+                                <button class="ds-code-tab" data-tab="submit-css">CSS</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="submit-html-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="submit-html" class="ds-code-panel active">
+                                <pre><code class="language-markup" id="submit-html-code">&lt;button class="submit-btn"&gt;Send Message&lt;/button&gt;</code></pre>
+                            </div>
+                            <div id="submit-css" class="ds-code-panel">
+                                <pre><code class="language-css" id="submit-css-code">.submit-btn {
+  background-color: var(--sb-primary);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100%;
+}
+
+.submit-btn:hover {
+  background-color: var(--sb-secondary);
+  transform: translateY(-2px);
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-usage">
+                        <h4>Usage Guidelines</h4>
+                        <ul>
+                            <li>Use for form submissions</li>
+                            <li>Full width in form contexts</li>
+                            <li>Solid background with lift effect on hover</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Forms Section -->
+            <section id="forms" class="ds-section">
+                <h2 class="ds-section-title">Forms & Inputs</h2>
+                <p class="ds-section-description">
+                    Form components provide a consistent, accessible way to collect user input throughout the application.
+                </p>
+
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area">
+                        <div style="width: 100%; max-width: 500px;">
+                            <div class="form-group">
+                                <input type="text" placeholder="Your Name" id="demo-input">
+                            </div>
+                            <div class="form-group">
+                                <input type="email" placeholder="Email Address" class="error" value="invalid-email">
+                            </div>
+                            <div class="form-group">
+                                <textarea placeholder="Your Message" rows="4"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="form-html">HTML</button>
+                                <button class="ds-code-tab" data-tab="form-css">CSS</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="form-html-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="form-html" class="ds-code-panel active">
+                                <pre><code class="language-markup" id="form-html-code">&lt;div class="form-group"&gt;
+  &lt;input type="text" placeholder="Your Name"&gt;
+&lt;/div&gt;
+
+&lt;div class="form-group"&gt;
+  &lt;input type="email" placeholder="Email Address" class="error"&gt;
+&lt;/div&gt;
+
+&lt;div class="form-group"&gt;
+  &lt;textarea placeholder="Your Message" rows="4"&gt;&lt;/textarea&gt;
+&lt;/div&gt;</code></pre>
+                            </div>
+                            <div id="form-css" class="ds-code-panel">
+                                <pre><code class="language-css" id="form-css-code">.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--sb-secondary);
+  outline: none;
+  box-shadow: 0 0 5px rgba(0, 181, 226, 0.3);
+}
+
+.form-group input.error,
+.form-group textarea.error {
+  border-color: #F44336;
+  background-color: rgba(244, 67, 54, 0.05);
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-usage">
+                        <h4>Usage Guidelines</h4>
+                        <ul>
+                            <li>Always wrap inputs in <code>.form-group</code> for consistent spacing</li>
+                            <li>Use <code>.error</code> class for validation errors</li>
+                            <li>Focus state uses cyan border and glow for visual feedback</li>
+                            <li>Ensure all form fields have proper labels for accessibility</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cards Section -->
+            <section id="cards" class="ds-section">
+                <h2 class="ds-section-title">Cards</h2>
+                <p class="ds-section-description">
+                    Cards are versatile containers used to display grouped information and content throughout the application.
+                </p>
+
+                <h3 class="ds-subsection-title">Goal Card</h3>
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area dark-bg">
+                        <div class="goal-card" style="max-width: 350px;">
+                            <div class="goal-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h3>Innovation & Learning</h3>
+                            <p>Create an innovative learning resource that demonstrates cutting-edge 3D modeling techniques.</p>
+                        </div>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="goal-html">HTML</button>
+                                <button class="ds-code-tab" data-tab="goal-css">CSS</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="goal-html-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="goal-html" class="ds-code-panel active">
+                                <pre><code class="language-markup" id="goal-html-code">&lt;div class="goal-card"&gt;
+  &lt;div class="goal-icon"&gt;
+    &lt;i class="fas fa-lightbulb"&gt;&lt;/i&gt;
+  &lt;/div&gt;
+  &lt;h3&gt;Innovation & Learning&lt;/h3&gt;
+  &lt;p&gt;Create an innovative learning resource...&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+                            </div>
+                            <div id="goal-css" class="ds-code-panel">
+                                <pre><code class="language-css" id="goal-css-code">.goal-card {
+  background-color: var(--panel-gray);
+  border-radius: 10px;
+  padding: 2rem;
+  box-shadow: var(--shadow-deep);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.goal-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px var(--sb-accent);
+}
+
+.goal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background-color: var(--sb-accent);
+}
+
+.goal-icon {
+  font-size: 2rem;
+  color: var(--sb-secondary);
+  margin-bottom: 1rem;
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="ds-subsection-title">Team Member Card</h3>
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area">
+                        <div class="team-member">
+                            <div class="team-image">
+                                <img src="https://via.placeholder.com/150" alt="Team Member">
+                            </div>
+                            <div class="team-info">
+                                <h3>John Doe</h3>
+                                <p>3D Modeler</p>
+                                <span class="member-role">Developer</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="team-html">HTML</button>
+                                <button class="ds-code-tab" data-tab="team-css">CSS</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="team-html-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="team-html" class="ds-code-panel active">
+                                <pre><code class="language-markup" id="team-html-code">&lt;div class="team-member"&gt;
+  &lt;div class="team-image"&gt;
+    &lt;img src="member.jpg" alt="Team Member"&gt;
+  &lt;/div&gt;
+  &lt;div class="team-info"&gt;
+    &lt;h3&gt;John Doe&lt;/h3&gt;
+    &lt;p&gt;3D Modeler&lt;/p&gt;
+    &lt;span class="member-role"&gt;Developer&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                            </div>
+                            <div id="team-css" class="ds-code-panel">
+                                <pre><code class="language-css" id="team-css-code">.team-member {
+  text-align: center;
+  transition: all 0.3s ease;
+  perspective: 1000px;
+}
+
+.team-image {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  overflow: hidden;
+  border: 4px solid var(--sb-light);
+  box-shadow: var(--shadow-deep);
+  transition: all 0.3s ease;
+  transform-style: preserve-3d;
+}
+
+.team-member:hover .team-image {
+  border-color: var(--neon-green);
+  box-shadow: 0 0 15px var(--neon-green);
+  transform: rotateY(10deg) scale(1.05);
+}
+
+.member-role {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  background-color: var(--sb-primary);
+  color: white;
+  border-radius: 20px;
+  font-size: 0.8rem;
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navigation Section -->
+            <section id="navigation" class="ds-section">
+                <h2 class="ds-section-title">Navigation</h2>
+                <p class="ds-section-description">
+                    The navigation system provides a consistent way for users to move through the application.
+                    It includes a fixed header with responsive mobile menu.
+                </p>
+
+                <div class="ds-usage">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li>Fixed header that stays visible during scroll</li>
+                        <li>Smooth underline animation on hover</li>
+                        <li>Mobile hamburger menu at 768px breakpoint</li>
+                        <li>Dark background with light text for contrast</li>
+                        <li>Logo and brand identity on the left</li>
+                    </ul>
+                </div>
+
+                <div class="ds-code-block">
+                    <div class="ds-code-header">
+                        <div class="ds-code-tabs">
+                            <button class="ds-code-tab active" data-tab="nav-html">HTML</button>
+                            <button class="ds-code-tab" data-tab="nav-css">CSS</button>
+                        </div>
+                        <button class="ds-copy-btn" data-copy-target="nav-html-code">Copy</button>
+                    </div>
+                    <div class="ds-code-content">
+                        <div id="nav-html" class="ds-code-panel active">
+                            <pre><code class="language-markup" id="nav-html-code">&lt;header&gt;
+  &lt;div class="container header-container"&gt;
+    &lt;div class="logo"&gt;
+      &lt;img src="logo.png" alt="Logo"&gt;
+      &lt;div class="logo-text"&gt;3D Digital Double&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;nav&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;a href="#home"&gt;Home&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#about"&gt;About&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#team"&gt;Team&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#contact"&gt;Contact&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+
+    &lt;div class="mobile-menu-toggle"&gt;
+      &lt;i class="fas fa-bars"&gt;&lt;/i&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre>
+                        </div>
+                        <div id="nav-css" class="ds-code-panel">
+                            <pre><code class="language-css" id="nav-css-code">header {
+  background-color: var(--sb-dark);
+  color: white;
+  padding: 1rem 0;
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-deep);
+}
+
+nav ul li a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  background-color: var(--sb-secondary);
+  transition: width 0.3s ease;
+}
+
+nav ul li a:hover::after {
+  width: 100%;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notifications Section -->
+            <section id="notifications" class="ds-section">
+                <h2 class="ds-section-title">Notifications</h2>
+                <p class="ds-section-description">
+                    Toast notifications provide feedback to users about actions they've taken. The system includes
+                    three states: success, error, and info.
+                </p>
+
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area">
+                        <button class="submit-btn" onclick="showDemoNotification('success')" style="margin-right: 1rem;">Show Success</button>
+                        <button class="submit-btn" onclick="showDemoNotification('error')" style="margin-right: 1rem; background-color: #F44336;">Show Error</button>
+                        <button class="submit-btn" onclick="showDemoNotification('info')" style="background-color: var(--sb-secondary);">Show Info</button>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="notif-html">HTML</button>
+                                <button class="ds-code-tab" data-tab="notif-css">CSS</button>
+                                <button class="ds-code-tab" data-tab="notif-js">JavaScript</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="notif-html-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="notif-html" class="ds-code-panel active">
+                                <pre><code class="language-markup" id="notif-html-code">&lt;div class="notification success show"&gt;
+  Message sent successfully!
+&lt;/div&gt;</code></pre>
+                            </div>
+                            <div id="notif-css" class="ds-code-panel">
+                                <pre><code class="language-css" id="notif-css-code">.notification {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  padding: 15px 25px;
+  border-radius: 5px;
+  color: white;
+  font-weight: 500;
+  z-index: 9999;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.notification.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.notification.success {
+  background-color: #4CAF50;
+}
+
+.notification.error {
+  background-color: #F44336;
+}
+
+.notification.info {
+  background-color: var(--sb-secondary);
+}</code></pre>
+                            </div>
+                            <div id="notif-js" class="ds-code-panel">
+                                <pre><code class="language-javascript" id="notif-js-code">function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  notification.className = `notification ${type}`;
+  notification.textContent = message;
+  document.body.appendChild(notification);
+
+  setTimeout(() => notification.classList.add('show'), 10);
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timeline Section -->
+            <section id="timeline" class="ds-section">
+                <h2 class="ds-section-title">Timeline</h2>
+                <p class="ds-section-description">
+                    The timeline component displays project progress and milestones in a vertical, alternating layout.
+                </p>
+
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area dark-bg">
+                        <div class="timeline" style="max-width: 600px;">
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-date">Q1</div>
+                                <div class="timeline-content">
+                                    <h3>Project Kickoff</h3>
+                                    <p>Initial planning and team formation for the 3D digital twin project.</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-date">Q2</div>
+                                <div class="timeline-content">
+                                    <h3>3D Modeling Phase</h3>
+                                    <p>Creation of detailed 3D models using Blender software.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-code-block">
+                        <div class="ds-code-header">
+                            <div class="ds-code-tabs">
+                                <button class="ds-code-tab active" data-tab="timeline-html">HTML</button>
+                            </div>
+                            <button class="ds-copy-btn" data-copy-target="timeline-html-code">Copy</button>
+                        </div>
+                        <div class="ds-code-content">
+                            <div id="timeline-html" class="ds-code-panel active">
+                                <pre><code class="language-markup" id="timeline-html-code">&lt;div class="timeline"&gt;
+  &lt;div class="timeline-item"&gt;
+    &lt;div class="timeline-dot"&gt;&lt;/div&gt;
+    &lt;div class="timeline-date"&gt;Q1&lt;/div&gt;
+    &lt;div class="timeline-content"&gt;
+      &lt;h3&gt;Project Kickoff&lt;/h3&gt;
+      &lt;p&gt;Initial planning and team formation...&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ds-usage">
+                        <h4>Responsive Behavior</h4>
+                        <ul>
+                            <li>Desktop (>1024px): Alternating left/right layout with center line</li>
+                            <li>Mobile (<1024px): Single column layout with left-aligned line</li>
+                            <li>Accent color dots mark each milestone</li>
+                            <li>Date badges positioned relative to timeline items</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Team Members Section -->
+            <section id="team-members" class="ds-section">
+                <h2 class="ds-section-title">Team Members</h2>
+                <p class="ds-section-description">
+                    Team member components display profile information with engaging 3D hover effects.
+                </p>
+
+                <div class="ds-usage">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li>Circular profile images with border styling</li>
+                        <li>3D rotation effect on hover (rotateY + scale)</li>
+                        <li>Neon green glow on hover for visual interest</li>
+                        <li>Role badges with rounded pill styling</li>
+                        <li>Responsive grid layout (auto-fill pattern)</li>
+                    </ul>
+                </div>
+
+                <p class="ds-section-description">Refer to the Card section above for the complete code example.</p>
+            </section>
+
+            <!-- Footer Section -->
+            <section id="footer" class="ds-section">
+                <h2 class="ds-section-title">Footer</h2>
+                <p class="ds-section-description">
+                    The footer provides site navigation, social links, and credits. It uses a dark gradient background
+                    and multi-column responsive layout.
+                </p>
+
+                <div class="ds-usage">
+                    <h4>Structure</h4>
+                    <ul>
+                        <li>Multi-column grid layout (auto-fit, min 250px)</li>
+                        <li>Logo and brand section</li>
+                        <li>Quick links navigation</li>
+                        <li>Social media links with circular icons</li>
+                        <li>Copyright and Clubhouse credit</li>
+                        <li>Gradient background (dark to black)</li>
+                    </ul>
+                </div>
+
+                <div class="ds-code-block">
+                    <div class="ds-code-header">
+                        <div class="ds-code-tabs">
+                            <button class="ds-code-tab active" data-tab="footer-css">CSS</button>
+                        </div>
+                        <button class="ds-copy-btn" data-copy-target="footer-css-code">Copy</button>
+                    </div>
+                    <div class="ds-code-content">
+                        <div id="footer-css" class="ds-code-panel active">
+                            <pre><code class="language-css" id="footer-css-code">footer {
+  background: linear-gradient(to bottom, var(--sb-dark), #000);
+  color: var(--sb-light);
+  padding: 3rem 0 1rem;
+}
+
+.social-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background-color: var(--sb-primary);
+  color: white;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.social-links a:hover {
+  background-color: var(--sb-accent);
+  transform: translateY(-3px);
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accessibility Section -->
+            <section id="accessibility" class="ds-section">
+                <h2 class="ds-section-title">Accessibility <span class="ds-accessibility-badge">WCAG 2.1 AA</span></h2>
+                <p class="ds-section-description">
+                    The design system is built with accessibility in mind, following WCAG 2.1 AA guidelines to ensure
+                    the application is usable by everyone.
+                </p>
+
+                <h3 class="ds-subsection-title">Color Contrast</h3>
+                <div class="ds-usage">
+                    <ul>
+                        <li>All text meets minimum contrast ratio of 4.5:1 for normal text</li>
+                        <li>Large text (18pt+) meets minimum contrast ratio of 3:1</li>
+                        <li>Primary blue (#004990) on white background: 7.8:1 ratio</li>
+                        <li>White text on dark background (#1a1a1a): 15.8:1 ratio</li>
+                    </ul>
+                </div>
+
+                <h3 class="ds-subsection-title">Keyboard Navigation</h3>
+                <div class="ds-usage">
+                    <ul>
+                        <li>All interactive elements are keyboard accessible</li>
+                        <li>Visible focus states on all form inputs and buttons</li>
+                        <li>Tab order follows logical reading order</li>
+                        <li>Skip links available for main content navigation</li>
+                    </ul>
+                </div>
+
+                <h3 class="ds-subsection-title">Semantic HTML</h3>
+                <div class="ds-usage">
+                    <ul>
+                        <li>Proper heading hierarchy (h1 → h2 → h3)</li>
+                        <li>Semantic elements: &lt;header&gt;, &lt;nav&gt;, &lt;main&gt;, &lt;footer&gt;, &lt;section&gt;</li>
+                        <li>ARIA labels where needed for enhanced screen reader support</li>
+                        <li>Alt text for all images</li>
+                    </ul>
+                </div>
+
+                <h3 class="ds-subsection-title">Focus States</h3>
+                <div class="ds-demo-container">
+                    <div class="ds-demo-area">
+                        <p>Try tabbing through these elements to see focus states:</p>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+                            <button class="submit-btn" style="width: auto;">Button</button>
+                            <input type="text" placeholder="Text Input" style="padding: 0.8rem; border: 1px solid #ddd; border-radius: 5px;">
+                            <a href="#" style="padding: 0.8rem 1rem; background-color: var(--sb-primary); color: white; border-radius: 5px;">Link</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Responsive Design Section -->
+            <section id="responsive" class="ds-section">
+                <h2 class="ds-section-title">Responsive Design</h2>
+                <p class="ds-section-description">
+                    The design system follows a mobile-first approach with three main breakpoints to ensure
+                    optimal display across all device sizes.
+                </p>
+
+                <h3 class="ds-subsection-title">Breakpoints</h3>
+                <div class="ds-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Breakpoint</th>
+                                <th>Target Devices</th>
+                                <th>Key Changes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>max-width: 1024px</code></td>
+                                <td>Tablets, Small Laptops</td>
+                                <td>
+                                    • Two-column grids become single column<br>
+                                    • Timeline switches to left-aligned layout<br>
+                                    • Reduced padding on sections
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><code>max-width: 768px</code></td>
+                                <td>Tablets (Portrait), Large Phones</td>
+                                <td>
+                                    • Mobile hamburger menu appears<br>
+                                    • Hero text size reduced<br>
+                                    • Team grid adjusts column width<br>
+                                    • Contact form stacks vertically
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><code>max-width: 480px</code></td>
+                                <td>Mobile Phones</td>
+                                <td>
+                                    • Further text size reduction<br>
+                                    • Increased touch targets (min 44px)<br>
+                                    • Simplified card padding<br>
+                                    • Team images scaled down
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="ds-subsection-title">Mobile-First Principles</h3>
+                <div class="ds-usage">
+                    <ul>
+                        <li>Base styles written for mobile devices</li>
+                        <li>Progressive enhancement for larger screens</li>
+                        <li>Touch-friendly tap targets (minimum 44x44px)</li>
+                        <li>Flexible grid layouts using CSS Grid auto-fit</li>
+                        <li>Responsive images with max-width: 100%</li>
+                        <li>Font sizes use rem units for scaling</li>
+                    </ul>
+                </div>
+
+                <h3 class="ds-subsection-title">Grid Patterns</h3>
+                <div class="ds-code-block">
+                    <div class="ds-code-header">
+                        <div class="ds-code-tabs">
+                            <button class="ds-code-tab active" data-tab="grid-css">CSS</button>
+                        </div>
+                        <button class="ds-copy-btn" data-copy-target="grid-css-code">Copy</button>
+                    </div>
+                    <div class="ds-code-content">
+                        <div id="grid-css" class="ds-code-panel active">
+                            <pre><code class="language-css" id="grid-css-code">/* Responsive Grid Pattern */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+/* Two Column Layout */
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+}
+
+@media (max-width: 768px) {
+  .two-column {
+    grid-template-columns: 1fr;
+  }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button class="ds-back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Prism.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+    <script>
+        // Design System JavaScript
+        const DesignSystem = {
+            // Navigation Module
+            navigation: {
+                init() {
+                    // Smooth scroll
+                    document.querySelectorAll('.ds-nav-items a').forEach(link => {
+                        link.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            const targetId = link.getAttribute('href');
+                            const targetSection = document.querySelector(targetId);
+
+                            if (targetSection) {
+                                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                                // Close mobile menu if open
+                                if (window.innerWidth <= 1024) {
+                                    document.getElementById('sidebar').classList.remove('show');
+                                    document.getElementById('overlay').classList.remove('show');
+                                }
+                            }
+                        });
+                    });
+
+                    // Scroll spy
+                    window.addEventListener('scroll', () => {
+                        const sections = document.querySelectorAll('.ds-section');
+                        const navLinks = document.querySelectorAll('.ds-nav-items a');
+
+                        let current = '';
+                        sections.forEach(section => {
+                            const sectionTop = section.offsetTop;
+                            const sectionHeight = section.clientHeight;
+                            if (window.pageYOffset >= sectionTop - 100) {
+                                current = section.getAttribute('id');
+                            }
+                        });
+
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${current}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    });
+
+                    // Collapsible sections
+                    document.querySelectorAll('.ds-nav-title').forEach(title => {
+                        title.addEventListener('click', () => {
+                            title.classList.toggle('collapsed');
+                            const items = title.nextElementSibling;
+                            items.classList.toggle('collapsed');
+                        });
+                    });
+
+                    // Mobile toggle
+                    const mobileToggle = document.getElementById('mobileToggle');
+                    const sidebar = document.getElementById('sidebar');
+                    const overlay = document.getElementById('overlay');
+
+                    if (mobileToggle) {
+                        mobileToggle.addEventListener('click', () => {
+                            sidebar.classList.toggle('show');
+                            overlay.classList.toggle('show');
+                        });
+
+                        overlay.addEventListener('click', () => {
+                            sidebar.classList.remove('show');
+                            overlay.classList.remove('show');
+                        });
+                    }
+                }
+            },
+
+            // Code Copy Module
+            codeCopy: {
+                init() {
+                    document.querySelectorAll('.ds-copy-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const targetId = btn.getAttribute('data-copy-target');
+                            const codeElement = document.getElementById(targetId);
+
+                            if (codeElement) {
+                                const text = codeElement.textContent;
+                                navigator.clipboard.writeText(text).then(() => {
+                                    const originalText = btn.textContent;
+                                    btn.textContent = 'Copied!';
+                                    btn.classList.add('copied');
+
+                                    setTimeout(() => {
+                                        btn.textContent = originalText;
+                                        btn.classList.remove('copied');
+                                    }, 2000);
+                                });
+                            }
+                        });
+                    });
+                }
+            },
+
+            // Component Demos Module
+            componentDemos: {
+                init() {
+                    // CTA Button Demo
+                    const ctaBtn = document.getElementById('demo-cta-btn');
+                    const ctaDisabled = document.getElementById('cta-disabled');
+
+                    if (ctaBtn && ctaDisabled) {
+                        ctaDisabled.addEventListener('change', (e) => {
+                            ctaBtn.disabled = e.target.checked;
+                            ctaBtn.style.opacity = e.target.checked ? '0.5' : '1';
+                            ctaBtn.style.cursor = e.target.checked ? 'not-allowed' : 'pointer';
+                        });
+                    }
+
+                    // Submit Button Demo
+                    const submitBtn = document.getElementById('demo-submit-btn');
+                    const submitDisabled = document.getElementById('submit-disabled');
+
+                    if (submitBtn && submitDisabled) {
+                        submitDisabled.addEventListener('change', (e) => {
+                            submitBtn.disabled = e.target.checked;
+                            submitBtn.style.opacity = e.target.checked ? '0.5' : '1';
+                            submitBtn.style.cursor = e.target.checked ? 'not-allowed' : 'pointer';
+                        });
+                    }
+
+                    // Code tab switching
+                    document.querySelectorAll('.ds-code-tab').forEach(tab => {
+                        tab.addEventListener('click', () => {
+                            const tabName = tab.getAttribute('data-tab');
+                            const codeBlock = tab.closest('.ds-code-block');
+
+                            // Update tabs
+                            codeBlock.querySelectorAll('.ds-code-tab').forEach(t => t.classList.remove('active'));
+                            tab.classList.add('active');
+
+                            // Update panels
+                            codeBlock.querySelectorAll('.ds-code-panel').forEach(p => p.classList.remove('active'));
+                            const targetPanel = codeBlock.querySelector(`#${tabName}`);
+                            if (targetPanel) {
+                                targetPanel.classList.add('active');
+                            }
+
+                            // Update copy button target
+                            const copyBtn = codeBlock.querySelector('.ds-copy-btn');
+                            const activeCode = targetPanel.querySelector('code');
+                            if (copyBtn && activeCode) {
+                                copyBtn.setAttribute('data-copy-target', activeCode.id);
+                            }
+                        });
+                    });
+                }
+            },
+
+            // Search Module
+            search: {
+                init() {
+                    const searchInput = document.getElementById('searchInput');
+
+                    if (searchInput) {
+                        searchInput.addEventListener('input', (e) => {
+                            const query = e.target.value.toLowerCase();
+                            const navItems = document.querySelectorAll('.ds-nav-items a');
+
+                            navItems.forEach(item => {
+                                const text = item.textContent.toLowerCase();
+                                const parent = item.parentElement;
+
+                                if (text.includes(query)) {
+                                    parent.style.display = 'block';
+                                } else {
+                                    parent.style.display = 'none';
+                                }
+                            });
+                        });
+                    }
+                }
+            },
+
+            // Back to Top Module
+            backToTop: {
+                init() {
+                    const backToTopBtn = document.getElementById('backToTop');
+
+                    if (backToTopBtn) {
+                        window.addEventListener('scroll', () => {
+                            if (window.pageYOffset > 300) {
+                                backToTopBtn.classList.add('show');
+                            } else {
+                                backToTopBtn.classList.remove('show');
+                            }
+                        });
+
+                        backToTopBtn.addEventListener('click', () => {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                    }
+                }
+            },
+
+            // Color Utils Module
+            colorUtils: {
+                init() {
+                    document.querySelectorAll('.ds-color-item').forEach(item => {
+                        item.addEventListener('click', () => {
+                            const color = item.getAttribute('data-color');
+                            const feedback = item.querySelector('.ds-copy-feedback');
+
+                            navigator.clipboard.writeText(color).then(() => {
+                                feedback.classList.add('show');
+                                setTimeout(() => {
+                                    feedback.classList.remove('show');
+                                }, 1500);
+                            });
+                        });
+                    });
+                }
+            }
+        };
+
+        // Demo Notification Function
+        function showDemoNotification(type) {
+            const messages = {
+                success: 'Operation completed successfully!',
+                error: 'An error occurred. Please try again.',
+                info: 'Here is some important information.'
+            };
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = messages[type];
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.classList.add('show'), 10);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize all modules
+        document.addEventListener('DOMContentLoaded', () => {
+            DesignSystem.navigation.init();
+            DesignSystem.codeCopy.init();
+            DesignSystem.componentDemos.init();
+            DesignSystem.search.init();
+            DesignSystem.backToTop.init();
+            DesignSystem.colorUtils.init();
+
+            // Trigger Prism highlighting
+            Prism.highlightAll();
+        });
+    </script>
+</body>
+</html>
