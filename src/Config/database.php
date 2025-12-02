@@ -11,7 +11,7 @@ return [
     'host' => env('DB_HOST', 'localhost'),
     'port' => env('DB_PORT', 3306),
     'database' => env('DB_DATABASE', 'sci_bono_tms'),
-    'username' => env('DB_USERNAME', 'VuksDev'),
+    'username' => env('DB_USERNAME', 'vuksDev'),
     'password' => env('DB_PASSWORD', 'Vu13#k*s3D3V'),
     'charset' => 'utf8mb4',
     'collation' => 'utf8mb4_unicode_ci',

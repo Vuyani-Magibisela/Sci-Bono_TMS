@@ -7,6 +7,7 @@
 <IfModule mod_rewrite.c>
     # Enable URL rewriting
     RewriteEngine On
+    RewriteBase /Sci-Bono_TrainingSys/public/
 
     # Redirect HTTP to HTTPS (uncomment in production)
     # RewriteCond %{HTTPS} off

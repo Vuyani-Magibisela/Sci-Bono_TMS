@@ -1,0 +1,3 @@
+ ✅ Default Admin Credentials:
+  - Email: admin@sci-bono.co.za
+  - Password: Admin@123

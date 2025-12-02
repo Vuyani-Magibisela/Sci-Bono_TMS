@@ -15,7 +15,8 @@
         },
         "files": [
             "src/Helpers/helpers.php",
-            "src/Helpers/constants.php"
+            "src/Helpers/constants.php",
+            "src/Helpers/api_helpers.php"
         ]
     },
     "config": {

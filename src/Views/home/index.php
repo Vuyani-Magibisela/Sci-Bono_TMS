@@ -1,139 +1,417 @@
-<!-- Hero Section -->
-<section class="hero">
-    <div class="hero-content">
-        <h1 class="hero-title">
-            Welcome to <span class="highlight">Sci-Bono TMS</span>
-        </h1>
-        <p class="hero-subtitle">
-            Training Management System for 4IR Skills Development
-        </p>
-        <p class="hero-description">
-            A comprehensive learning management platform designed to host, manage, and deliver
-            training programs for both internal trainer development and external organizational clients.
-        </p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($title) ?></title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="<?= asset('assets/css/main.css') ?>">
+    <link rel="stylesheet" href="<?= asset('assets/css/auth.css') ?>">
+    
+    <style>
+        /* Landing Page Specific Styles */
+        :root {
+            --sb-primary: #0056b3;
+            --sb-secondary: #00a8e8;
+            --sb-accent: #f0ad4e;
+            --sb-dark: #1a1a1a;
+            --sb-light: #f8f9fa;
+        }
 
-        <?php if (isset($environment) && $environment === 'development'): ?>
-            <div class="dev-badge">
-                <span class="badge badge-warning">Development Environment</span>
-                <span class="badge badge-info">Version <?= e($version ?? '1.0.0') ?></span>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--sb-light);
+            color: var(--sb-dark);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--sb-primary);
+            font-size: 1.5rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link {
+            color: var(--sb-dark);
+            font-weight: 500;
+            margin-left: 1.5rem;
+            transition: color 0.3s;
+            text-decoration: none;
+        }
+
+        .nav-link:hover {
+            color: var(--sb-secondary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sb-primary), var(--sb-secondary));
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 86, 179, 0.3);
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 160px 0 100px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--sb-primary), var(--sb-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: #6c757d;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: var(--sb-primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            height: 100%;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 86, 179, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: var(--sb-primary);
+            font-size: 1.5rem;
+        }
+
+        /* Programs Section */
+        .programs-section {
+            padding: 100px 0;
+            background: #f8f9fa;
+        }
+
+        .program-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            margin-bottom: 30px;
+        }
+
+        .program-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .program-img {
+            height: 200px;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+        }
+
+        .program-body {
+            padding: 1.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--sb-dark);
+            color: white;
+            padding: 80px 0 30px;
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            color: white;
+            text-decoration: none;
+        }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.8rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--sb-secondary);
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            margin-right: 10px;
+            transition: background 0.3s;
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            background: var(--sb-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-atom"></i> Sci-Bono TMS
+            </a>
+            <div class="d-flex align-items-center">
+                <a href="#programs" class="nav-link d-none d-md-block">Programs</a>
+                <a href="#about" class="nav-link d-none d-md-block">About</a>
+                <a href="<?= url('/auth/login') ?>" class="nav-link">Login</a>
+                <a href="<?= url('/auth/register') ?>" class="btn-primary ms-3">Get Started</a>
             </div>
-        <?php endif; ?>
-    </div>
-</section>
-
-<!-- Features Grid -->
-<section class="features">
-    <h2 class="section-title">Foundation Status</h2>
-
-    <div class="grid">
-        <div class="card">
-            <div class="card-icon card-icon-primary">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-            </div>
-            <h3 class="card-title">User Management</h3>
-            <p class="card-description">
-                Database schema ready with 8 core tables: organizations, users, roles, permissions, and more.
-            </p>
-            <span class="badge badge-success">Database Ready</span>
         </div>
+    </nav>
 
-        <div class="card">
-            <div class="card-icon card-icon-secondary">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                </svg>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="hero-title">Empowering the Future of 4IR Skills</h1>
+                    <p class="hero-subtitle">
+                        A comprehensive platform for managing, delivering, and tracking world-class ICT training programs. Join the revolution in digital skills development.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="<?= url('/auth/register') ?>" class="btn btn-primary btn-lg px-4">Start Learning</a>
+                        <a href="#programs" class="btn btn-outline-secondary btn-lg px-4" style="border-radius: 50px;">Explore Programs</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0">
+                    <img src="https://placehold.co/600x400/0056b3/ffffff?text=Sci-Bono+TMS" alt="Platform Preview" class="img-fluid rounded-3 shadow-lg">
+                </div>
             </div>
-            <h3 class="card-title">Core Framework</h3>
-            <p class="card-description">
-                Custom MVC framework with routing, database abstraction, session management, and request/response handling.
-            </p>
-            <span class="badge badge-success">Implemented</span>
         </div>
+    </section>
 
-        <div class="card">
-            <div class="card-icon card-icon-accent">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
+    <!-- Features Section -->
+    <section class="features-section" id="about">
+        <div class="container">
+            <div class="section-title">
+                <h2>Why Choose Sci-Bono TMS?</h2>
+                <p class="text-muted">Built for trainers, organizations, and learners alike.</p>
             </div>
-            <h3 class="card-title">Configuration</h3>
-            <p class="card-description">
-                Environment-based configuration, database migrations, seed data, and automated backup scripts.
-            </p>
-            <span class="badge badge-success">Configured</span>
-        </div>
-
-        <div class="card">
-            <div class="card-icon card-icon-info">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                </svg>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <h4>Interactive Learning</h4>
+                        <p class="text-muted">Engage with rich content, video lessons, and practical assessments designed for 4IR skills.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Progress Tracking</h4>
+                        <p class="text-muted">Monitor your journey with detailed analytics, completion tracking, and instant feedback.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h4>Certification</h4>
+                        <p class="text-muted">Earn recognized certificates upon completion to boost your professional portfolio.</p>
+                    </div>
+                </div>
             </div>
-            <h3 class="card-title">Next Phase</h3>
-            <p class="card-description">
-                Authentication system (login, registration, password reset), middleware, and user management interface.
-            </p>
-            <span class="badge badge-secondary">Pending</span>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- Quick Actions -->
-<section class="actions">
-    <h2 class="section-title">Quick Actions</h2>
+    <!-- Programs Section -->
+    <section class="programs-section" id="programs">
+        <div class="container">
+            <div class="section-title">
+                <h2>Our Training Programs</h2>
+                <p class="text-muted">Expert-led courses designed for the digital age.</p>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="program-card">
+                        <div class="program-img">
+                            <i class="fas fa-robot fa-3x"></i>
+                        </div>
+                        <div class="program-body">
+                            <h5>Robotics & Coding</h5>
+                            <p class="text-muted small">Master the fundamentals of robotics, automation, and programming logic.</p>
+                            <a href="#" class="btn btn-sm btn-outline-primary rounded-pill">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="program-card">
+                        <div class="program-img">
+                            <i class="fas fa-network-wired fa-3x"></i>
+                        </div>
+                        <div class="program-body">
+                            <h5>IT Essentials</h5>
+                            <p class="text-muted small">Comprehensive training on hardware, software, and network fundamentals.</p>
+                            <a href="#" class="btn btn-sm btn-outline-primary rounded-pill">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="program-card">
+                        <div class="program-img">
+                            <i class="fas fa-brain fa-3x"></i>
+                        </div>
+                        <div class="program-body">
+                            <h5>AI for Youth</h5>
+                            <p class="text-muted small">Introduction to Artificial Intelligence concepts and ethical applications.</p>
+                            <a href="#" class="btn btn-sm btn-outline-primary rounded-pill">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <div class="action-buttons">
-        <a href="<?= url('/test-db') ?>" class="btn btn-primary">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-            </svg>
-            Test Database Connection
-        </a>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <a href="#" class="footer-logo">Sci-Bono TMS</a>
+                    <p class="text-white-50 small">
+                        Advancing equitable access to science, technology, research, engineering, arts, and mathematics education.
+                    </p>
+                    <div class="social-links mt-3">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6 class="text-white mb-3">Platform</h6>
+                    <div class="footer-links">
+                        <a href="#">Courses</a>
+                        <a href="#">Organizations</a>
+                        <a href="#">Trainers</a>
+                        <a href="#">Pricing</a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6 class="text-white mb-3">Support</h6>
+                    <div class="footer-links">
+                        <a href="#">Help Center</a>
+                        <a href="#">Contact Us</a>
+                        <a href="#">Terms of Service</a>
+                        <a href="#">Privacy Policy</a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h6 class="text-white mb-3">Contact</h6>
+                    <ul class="list-unstyled text-white-50 small">
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i> Sci-Bono Discovery Centre, Newtown</li>
+                        <li class="mb-2"><i class="fas fa-phone me-2"></i> +27 11 639 8400</li>
+                        <li class="mb-2"><i class="fas fa-envelope me-2"></i> info@sci-bono.co.za</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <div class="text-center text-white-50 small">
+                &copy; <?= date('Y') ?> Sci-Bono Discovery Centre. All rights reserved.
+            </div>
+        </div>
+    </footer>
 
-        <a href="#" class="btn btn-secondary" onclick="alert('Authentication will be implemented in the next phase'); return false;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                <polyline points="10 17 15 12 10 7"></polyline>
-                <line x1="15" y1="12" x2="3" y2="12"></line>
-            </svg>
-            Login (Coming Soon)
-        </a>
-
-        <a href="<?= url('/') ?>" class="btn btn-outline">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-            Documentation
-        </a>
-    </div>
-</section>
-
-<!-- Info Box -->
-<section class="info-box">
-    <div class="info-content">
-        <h3 class="info-title">Foundation Phase Complete</h3>
-        <p class="info-text">
-            The Sci-Bono TMS foundation has been successfully implemented. The system now has a working
-            database, core framework, routing system, and configuration management. The next phase will
-            implement user authentication and authorization.
-        </p>
-        <ul class="info-list">
-            <li>✓ Database schema with 8 core tables</li>
-            <li>✓ Custom MVC framework (Application, Router, Request, Response, Database, Session)</li>
-            <li>✓ RBAC system with 6 roles and 19 permissions</li>
-            <li>✓ Migration and seed scripts</li>
-            <li>✓ Front controller with URL rewriting</li>
-            <li>✓ Security headers and configuration</li>
-        </ul>
-    </div>
-</section>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

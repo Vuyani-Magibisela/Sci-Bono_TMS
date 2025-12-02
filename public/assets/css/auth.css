@@ -1,0 +1,227 @@
+/**
+ * Sci-Bono TMS - Authentication Styles
+ * Extends main.css
+ */
+
+/* ==========================================
+   Auth Layout
+   ========================================== */
+.auth-body {
+    background: linear-gradient(135deg, var(--sb-primary) 0%, #2a3f5f 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-lg);
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+/* ==========================================
+   Auth Header & Logo
+   ========================================== */
+.auth-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.auth-logo {
+    display: inline-block;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.auth-logo:hover {
+    transform: scale(1.02);
+}
+
+/* ==========================================
+   Auth Card
+   ========================================== */
+.auth-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-card-header {
+    padding: var(--spacing-xl) var(--spacing-xl) 0;
+    text-align: center;
+}
+
+.auth-card-title {
+    font-size: 1.75rem;
+    color: var(--sb-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.auth-card-subtitle {
+    color: var(--sb-gray-600);
+    font-size: 0.95rem;
+}
+
+.auth-card-body {
+    padding: var(--spacing-xl);
+}
+
+.auth-card-footer {
+    background: var(--sb-gray-100);
+    padding: var(--spacing-lg);
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--sb-gray-600);
+    border-top: 1px solid var(--sb-gray-200);
+}
+
+/* ==========================================
+   Forms
+   ========================================== */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.form-row {
+    display: flex;
+    gap: var(--spacing-md);
+}
+
+.form-group.half {
+    flex: 1;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--sb-gray-700);
+}
+
+.form-input {
+    padding: 0.75rem var(--spacing-md);
+    border: 2px solid var(--sb-gray-300);
+    border-radius: var(--radius-md);
+    font-family: var(--font-primary);
+    font-size: 1rem;
+    transition: all var(--transition-fast) ease;
+    width: 100%;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--sb-secondary);
+    box-shadow: 0 0 0 3px rgba(0, 181, 226, 0.1);
+}
+
+.form-input.input-error {
+    border-color: var(--sb-danger);
+}
+
+.form-error {
+    color: var(--sb-danger);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.form-group-inline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ==========================================
+   Buttons & Links
+   ========================================== */
+.btn-block {
+    width: 100%;
+    justify-content: center;
+    padding: 0.875rem;
+    font-size: 1.1rem;
+}
+
+.link-primary {
+    color: var(--sb-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.link-primary:hover {
+    color: var(--sb-accent);
+    text-decoration: underline;
+}
+
+/* ==========================================
+   Alerts in Auth Context
+   ========================================== */
+.auth-container .alert {
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.alert-icon {
+    flex-shrink: 0;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ==========================================
+   Footer
+   ========================================== */
+.auth-footer {
+    text-align: center;
+    margin-top: var(--spacing-xl);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.85rem;
+}
+
+/* ==========================================
+   Responsive
+   ========================================== */
+@media (max-width: 480px) {
+    .auth-body {
+        padding: var(--spacing-md);
+        align-items: flex-start;
+    }
+
+    .auth-card {
+        border-radius: var(--radius-lg);
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: var(--spacing-lg);
+    }
+}

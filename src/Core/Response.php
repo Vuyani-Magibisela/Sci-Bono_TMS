@@ -434,4 +434,13 @@ HTML;
 </html>
 HTML;
     }
+    /**
+     * Get session instance
+     *
+     * @return Session
+     */
+    public function session(): Session
+    {
+        return Application::getInstance()->getSession();
+    }
 }

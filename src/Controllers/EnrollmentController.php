@@ -1,0 +1,262 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Services\EnrollmentService;
+use App\Services\CourseService;
+use App\Repositories\EnrollmentRepository;
+use App\Repositories\CourseRepository;
+use App\Repositories\UserRepository;
+
+/**
+ * Enrollment Controller
+ *
+ * Handles enrollment operations and user course management
+ */
+class EnrollmentController extends Controller
+{
+    private EnrollmentService $enrollmentService;
+    private CourseService $courseService;
+    private EnrollmentRepository $enrollmentRepository;
+    private CourseRepository $courseRepository;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $db = $this->app()->getDatabase();
+        $auth = $this->auth();
+
+        $this->enrollmentRepository = new EnrollmentRepository($db);
+        $this->courseRepository = new CourseRepository($db);
+        $userRepository = new UserRepository($db);
+
+        $this->courseService = new CourseService($this->courseRepository, $auth);
+        $this->enrollmentService = new EnrollmentService(
+            $this->enrollmentRepository,
+            $this->courseRepository,
+            $userRepository,
+            $auth
+        );
+    }
+
+    /**
+     * Enroll current user in a course
+     */
+    public function enroll(): void
+    {
+        $courseId = (int)$this->input('course_id');
+        $userId = $this->auth()->id();
+
+        $result = $this->enrollmentService->enrollUser($userId, $courseId);
+
+        if ($result['success']) {
+            $this->session()->success($result['message']);
+            $this->redirect('/enrollments/my-courses');
+        } else {
+            $this->session()->error($result['message']);
+            $this->back();
+        }
+    }
+
+    /**
+     * Show learner's enrolled courses
+     */
+    public function myEnrollments(): void
+    {
+        $userId = $this->auth()->id();
+        $enrollments = $this->enrollmentService->getUserEnrollments($userId);
+        $statistics = $this->enrollmentService->getUserStatistics($userId);
+
+        $this->view('enrollments/my-courses', [
+            'enrollments' => $enrollments,
+            'statistics' => $statistics,
+            'page_title' => 'My Courses'
+        ]);
+    }
+
+    /**
+     * Show course roster (enrolled learners)
+     */
+    public function courseRoster(int $courseId): void
+    {
+        // Check permission - only course creator, trainers, or admins can view roster
+        $course = $this->courseRepository->findById($courseId);
+        
+        if (!$course) {
+            $this->session()->error('Course not found.');
+            $this->redirect('/courses');
+            return;
+        }
+
+        $canView = $this->auth()->hasRole(['super_admin', 'admin', 'trainer']) ||
+                   (int)$course['created_by'] === $this->auth()->id();
+
+        if (!$canView) {
+            $this->session()->error('You do not have permission to view this roster.');
+            $this->redirect('/courses');
+            return;
+        }
+
+        $enrollments = $this->enrollmentService->getCourseRoster($courseId);
+        $statistics = $this->enrollmentService->getCourseStatistics($courseId);
+
+        $this->view('enrollments/course-roster', [
+            'course' => $course,
+            'enrollments' => $enrollments,
+            'statistics' => $statistics,
+            'page_title' => 'Course Roster - ' . $course['title']
+        ]);
+    }
+
+    /**
+     * Unenroll from course
+     */
+    public function unenroll(): void
+    {
+        $courseId = (int)$this->input('course_id');
+        $userId = $this->auth()->id();
+
+        $result = $this->enrollmentService->unenroll($userId, $courseId);
+
+        if ($result['success']) {
+            $this->session()->success($result['message']);
+        } else {
+            $this->session()->error($result['message']);
+        }
+
+        $this->redirect('/enrollments/my-courses');
+    }
+
+    /**
+     * Show bulk enrollment form
+     */
+    public function bulkEnrollForm(int $courseId): void
+    {
+        $course = $this->courseRepository->findById($courseId);
+        
+        if (!$course) {
+            $this->session()->error('Course not found.');
+            $this->redirect('/courses');
+            return;
+        }
+
+        // Check permission
+        $canManage = $this->auth()->hasRole(['super_admin', 'admin', 'organization_manager']);
+
+        if (!$canManage) {
+            $this->session()->error('You do not have permission to bulk enroll users.');
+            $this->redirect('/courses');
+            return;
+        }
+
+        $this->view('enrollments/bulk-enroll', [
+            'course' => $course,
+            'page_title' => 'Bulk Enrollment - ' . $course['title']
+        ]);
+    }
+
+    /**
+     * Process bulk enrollment
+     */
+    public function bulkEnroll(): void
+    {
+        $courseId = (int)$this->input('course_id');
+        $userIds = $this->input('user_ids', []);
+
+        // If user_ids is a string (comma-separated), convert to array
+        if (is_string($userIds)) {
+            $userIds = array_map('trim', explode(',', $userIds));
+            $userIds = array_filter($userIds); // Remove empty values
+        }
+
+        if (empty($userIds)) {
+            $this->session()->error('No users selected for enrollment.');
+            $this->back();
+            return;
+        }
+
+        $result = $this->enrollmentService->bulkEnroll($userIds, $courseId);
+
+        if ($result['success']) {
+            $this->session()->success($result['message']);
+        } else {
+            $this->session()->error($result['message']);
+        }
+
+        $this->redirect("/enrollments/course-roster/$courseId");
+    }
+
+    /**
+     * API: Get user's enrollments (JSON)
+     */
+    public function apiMyEnrollments(): void
+    {
+        $userId = $this->auth()->id();
+        $enrollments = $this->enrollmentService->getUserEnrollments($userId);
+
+        api_success($enrollments);
+    }
+
+    /**
+     * API: Get course roster (JSON)
+     */
+    public function apiCourseRoster(int $courseId): void
+    {
+        // Check permission
+        $course = $this->courseRepository->findById($courseId);
+        
+        if (!$course) {
+            api_not_found('Course not found.');
+            return;
+        }
+
+        $canView = $this->auth()->hasRole(['super_admin', 'admin', 'trainer']) ||
+                   (int)$course['created_by'] === $this->auth()->id();
+
+        if (!$canView) {
+            api_forbidden('You do not have permission to view this roster.');
+            return;
+        }
+
+        $enrollments = $this->enrollmentService->getCourseRoster($courseId);
+        $statistics = $this->enrollmentService->getCourseStatistics($courseId);
+
+        api_success([
+            'enrollments' => $enrollments,
+            'statistics' => $statistics
+        ]);
+    }
+
+    /**
+     * API: Enroll user (JSON)
+     */
+    public function apiEnroll(): void
+    {
+        $courseId = (int)$this->input('course_id');
+        $userId = $this->auth()->id();
+
+        $result = $this->enrollmentService->enrollUser($userId, $courseId);
+
+        if ($result['success']) {
+            api_success($result, $result['message']);
+        } else {
+            api_error($result['message']);
+        }
+    }
+
+    /**
+     * API: Check enrollment status
+     */
+    public function apiCheckEnrollment(int $courseId): void
+    {
+        $userId = $this->auth()->id();
+        $enrollment = $this->enrollmentRepository->findByUserAndCourse($userId, $courseId);
+
+        api_success([
+            'enrolled' => $enrollment !== null,
+            'enrollment' => $enrollment
+        ]);
+    }
+}
