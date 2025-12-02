@@ -246,7 +246,7 @@ class Router
         $pattern = preg_quote($path, '/');
 
         // Replace parameter placeholders with regex patterns
-        $pattern = preg_replace_callback('/\\\{(\w+)\\\}/', function ($matches) {
+        $pattern = preg_replace_callback('/\\\\\{(\w+)\\\\\}/', function ($matches) {
             $param = $matches[1];
 
             // Define parameter patterns

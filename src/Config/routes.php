@@ -43,6 +43,7 @@ return [
             // Course Management
             '/courses' => 'CourseController@index',
             '/courses/create' => 'CourseController@create',
+            '/courses/{id}/edit' => 'CourseController@edit',
             '/courses/{id}/delete' => 'CourseController@destroy', // DELETE via _method or POST
 
             // Course Builder (Modules & Lessons)

@@ -189,12 +189,17 @@ class Response
     /**
      * Redirect to URL
      *
-     * @param string $url URL to redirect to
+     * @param string $url URL to redirect to (relative paths will be converted to full URLs)
      * @param int $statusCode HTTP status code (302 = temporary, 301 = permanent)
      * @return void
      */
     public function redirect(string $url, int $statusCode = 302): void
     {
+        // Convert relative paths to full URLs
+        if (strpos($url, 'http://') !== 0 && strpos($url, 'https://') !== 0) {
+            $url = url($url);
+        }
+
         $this->setStatusCode($statusCode);
         $this->setHeader('Location', $url);
         $this->send();
