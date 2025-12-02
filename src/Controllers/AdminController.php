@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Core\Controller;
+
 /**
  * Admin Controller
  *
@@ -17,10 +19,11 @@ class AdminController extends Controller
     public function devStatus(): void
     {
         $data = [
+            'page_title' => 'Development Status',
             'title' => 'Development Status',
             'systemName' => config('app.name', 'Sci-Bono Training Management System'),
-            'version' => APP_VERSION,
-            'environment' => config('app.env', 'production'),
+            'version' => '1.4.0',
+            'environment' => config('app.env', 'development'),
         ];
 
         $this->view('admin/dev_status', $data);

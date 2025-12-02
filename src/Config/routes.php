@@ -129,6 +129,7 @@ return [
     'admin' => [
         'GET' => [
             '/admin/dev-status' => 'AdminController@devStatus',
+            '/admin/dev_status' => 'AdminController@devStatus',
         ],
         'POST' => [
             // Will be populated in future sprints
