@@ -117,12 +117,60 @@ class CourseController extends Controller
     }
 
     /**
+     * Show single course details
+     */
+    public function show(int $id): void
+    {
+        $courseData = $this->courseRepository->findById($id);
+
+        if (!$courseData) {
+            $this->response->notFound('Course not found');
+            return;
+        }
+
+        $course = new Course($courseData);
+
+        // Load modules and lessons for course overview
+        $moduleRepo = new \App\Repositories\ModuleRepository($this->db());
+        $lessonRepo = new \App\Repositories\LessonRepository($this->db());
+
+        $modulesData = $moduleRepo->findByCourseId($id);
+        $modules = [];
+
+        foreach ($modulesData as $m) {
+            $module = new \App\Models\Module($m);
+            $lessonsData = $lessonRepo->findByModuleId($module->id);
+            $module->lessons = array_map(fn($l) => new \App\Models\Lesson($l), $lessonsData);
+            $modules[] = $module;
+        }
+
+        // Check if user is enrolled (if authenticated)
+        $isEnrolled = false;
+        $canEnroll = true;
+
+        if ($this->auth->check()) {
+            $userId = $this->auth->user()['id'];
+            $enrollmentRepo = new \App\Repositories\EnrollmentRepository($this->db());
+            $enrollment = $enrollmentRepo->findByUserAndCourse($userId, $id);
+            $isEnrolled = ($enrollment !== null);
+        }
+
+        $this->view('courses/show', [
+            'title' => $course->title,
+            'course' => $course,
+            'modules' => $modules,
+            'isEnrolled' => $isEnrolled,
+            'canEnroll' => $canEnroll
+        ]);
+    }
+
+    /**
      * Show edit course form
      */
     public function edit(int $id): void
     {
         $courseData = $this->courseRepository->findById($id);
-        
+
         if (!$courseData) {
             $this->response->notFound('Course not found');
             return;

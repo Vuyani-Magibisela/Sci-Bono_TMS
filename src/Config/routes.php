@@ -45,9 +45,8 @@ return [
             '/courses/create' => 'CourseController@create',
             '/courses/{id}/edit' => 'CourseController@edit',
             '/courses/{id}/delete' => 'CourseController@destroy', // DELETE via _method or POST
-
-            // Course Builder (Modules & Lessons)
             '/courses/{id}/builder' => 'CourseController@builder',
+            '/courses/{id}' => 'CourseController@show', // Must come last to avoid matching static routes
 
             // Resources
             '/resources/{id}/download' => 'ResourceController@download',
