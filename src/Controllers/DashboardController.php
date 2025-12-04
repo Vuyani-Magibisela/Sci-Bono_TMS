@@ -34,6 +34,13 @@ class DashboardController extends Controller
      */
     public function index(): void
     {
+        // Ensure user is authenticated
+        if (!$this->auth->check()) {
+            $this->session()->error('Please login to access the dashboard');
+            $this->redirect('/auth/login');
+            return;
+        }
+
         // Get current user data
         $user = $this->auth->user();
         $isAdmin = $this->auth->hasRole(['admin', 'super_admin']);

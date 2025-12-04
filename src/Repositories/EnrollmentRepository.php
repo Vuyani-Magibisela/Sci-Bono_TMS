@@ -39,12 +39,32 @@ class EnrollmentRepository
      */
     public function findByUser(int $userId): array
     {
-        $sql = "SELECT e.*, 
+        $sql = "SELECT e.*,
                        c.title, c.code, c.thumbnail, c.description, c.category_id
                 FROM enrollments e
                 INNER JOIN courses c ON e.course_id = c.id
                 WHERE e.user_id = ?
                 ORDER BY e.enrolled_at DESC";
+        return $this->db->fetchAll($sql, [$userId]);
+    }
+
+    /**
+     * Find enrollments by user ID with limit
+     */
+    public function findByUserId(int $userId, int $limit = null): array
+    {
+        $sql = "SELECT e.*,
+                       c.title as course_title, c.code as course_code, c.thumbnail, c.id as course_id
+                FROM enrollments e
+                INNER JOIN courses c ON e.course_id = c.id
+                WHERE e.user_id = ?
+                ORDER BY e.last_accessed_at DESC, e.enrolled_at DESC";
+
+        if ($limit !== null) {
+            $sql .= " LIMIT ?";
+            return $this->db->fetchAll($sql, [$userId, $limit]);
+        }
+
         return $this->db->fetchAll($sql, [$userId]);
     }
 
@@ -241,5 +261,36 @@ class EnrollmentRepository
             }
         }
         return $count;
+    }
+
+    /**
+     * Count enrollments with optional filters
+     */
+    public function count(array $filters = []): int
+    {
+        $sql = "SELECT COUNT(*) FROM enrollments WHERE 1=1";
+        $params = [];
+
+        if (isset($filters['user_id'])) {
+            $sql .= " AND user_id = ?";
+            $params[] = $filters['user_id'];
+        }
+
+        if (isset($filters['course_id'])) {
+            $sql .= " AND course_id = ?";
+            $params[] = $filters['course_id'];
+        }
+
+        if (isset($filters['status'])) {
+            $sql .= " AND status = ?";
+            $params[] = $filters['status'];
+        }
+
+        if (isset($filters['certificate_issued'])) {
+            $sql .= " AND certificate_issued = ?";
+            $params[] = $filters['certificate_issued'];
+        }
+
+        return (int) $this->db->fetchColumn($sql, $params);
     }
 }
