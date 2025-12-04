@@ -134,8 +134,8 @@ class DashboardController extends Controller
     {
         // Users who have at least one enrollment
         $sql = "SELECT COUNT(DISTINCT user_id) as count FROM enrollments WHERE status = 'active'";
-        $result = $this->db()->query($sql);
-        return $result[0]['count'] ?? 0;
+        $result = $this->db()->fetchOne($sql);
+        return (int)($result['count'] ?? 0);
     }
 
     // Trainer statistics methods
@@ -149,8 +149,8 @@ class DashboardController extends Controller
         $sql = "SELECT COUNT(*) as count FROM enrollments e
                 INNER JOIN courses c ON e.course_id = c.id
                 WHERE c.created_by = ?";
-        $result = $this->db()->query($sql, [$userId]);
-        return $result[0]['count'] ?? 0;
+        $result = $this->db()->fetchOne($sql, [$userId]);
+        return (int)($result['count'] ?? 0);
     }
 
     private function getTrainerCompletionRate(int $userId): float
@@ -161,13 +161,13 @@ class DashboardController extends Controller
                 FROM enrollments e
                 INNER JOIN courses c ON e.course_id = c.id
                 WHERE c.created_by = ?";
-        $result = $this->db()->query($sql, [$userId]);
+        $result = $this->db()->fetchOne($sql, [$userId]);
 
-        if (empty($result) || $result[0]['total'] == 0) {
+        if (empty($result) || $result['total'] == 0) {
             return 0.0;
         }
 
-        return round(($result[0]['completed'] / $result[0]['total']) * 100, 1);
+        return round(($result['completed'] / $result['total']) * 100, 1);
     }
 
     // Learner statistics methods
