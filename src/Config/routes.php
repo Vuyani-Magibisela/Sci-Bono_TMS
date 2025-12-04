@@ -49,6 +49,7 @@ return [
             '/courses/{id}' => 'CourseController@show', // Must come last to avoid matching static routes
 
             // Resources
+            '/courses/{id}/resources' => 'ResourceController@coursePage',
             '/resources/{id}/download' => 'ResourceController@download',
             '/api/courses/{id}/resources' => 'ResourceController@courseResources',
 
@@ -56,6 +57,7 @@ return [
             '/enrollments/my-courses' => 'EnrollmentController@myEnrollments',
             '/enrollments/course-roster/{id}' => 'EnrollmentController@courseRoster',
             '/enrollments/bulk-enroll/{id}' => 'EnrollmentController@bulkEnrollForm',
+            '/enrollments/csv-template' => 'EnrollmentController@csvTemplate',
 
             // Enrollment API
             '/api/enrollments/my' => 'EnrollmentController@apiMyEnrollments',

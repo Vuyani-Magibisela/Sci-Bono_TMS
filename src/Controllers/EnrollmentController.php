@@ -8,6 +8,8 @@ use App\Services\CourseService;
 use App\Repositories\EnrollmentRepository;
 use App\Repositories\CourseRepository;
 use App\Repositories\UserRepository;
+use App\Repositories\ProgressRepository;
+use App\Models\Course;
 
 /**
  * Enrollment Controller
@@ -31,12 +33,15 @@ class EnrollmentController extends Controller
         $this->enrollmentRepository = new EnrollmentRepository($db);
         $this->courseRepository = new CourseRepository($db);
         $userRepository = new UserRepository($db);
+        $progressRepository = new ProgressRepository($db);
 
         $this->courseService = new CourseService($this->courseRepository, $auth);
         $this->enrollmentService = new EnrollmentService(
             $this->enrollmentRepository,
             $this->courseRepository,
             $userRepository,
+            $progressRepository,
+            $db,
             $auth
         );
     }
@@ -135,7 +140,7 @@ class EnrollmentController extends Controller
     public function bulkEnrollForm(int $courseId): void
     {
         $course = $this->courseRepository->findById($courseId);
-        
+
         if (!$course) {
             $this->session()->error('Course not found.');
             $this->redirect('/courses');
@@ -143,16 +148,29 @@ class EnrollmentController extends Controller
         }
 
         // Check permission
-        $canManage = $this->auth()->hasRole(['super_admin', 'admin', 'organization_manager']);
+        $canManage = $this->auth()->hasRole(['super_admin', 'admin', 'trainer']) ||
+                     (int)$course['created_by'] === $this->auth()->id();
 
         if (!$canManage) {
             $this->session()->error('You do not have permission to bulk enroll users.');
-            $this->redirect('/courses');
+            $this->redirect('/courses/' . $courseId);
             return;
         }
 
+        // Get all users (learners) for multi-select
+        $db = $this->app()->getDatabase();
+        $userRepo = new UserRepository($db);
+        $users = $userRepo->findAll([], 1000, 0);
+
+        // Get already enrolled user IDs
+        $enrollments = $this->enrollmentRepository->findByCourse($courseId);
+        $enrolledUserIds = array_column($enrollments, 'user_id');
+
         $this->view('enrollments/bulk-enroll', [
-            'course' => $course,
+            'title' => 'Bulk Enrollment - ' . $course['title'],
+            'course' => new Course($course),
+            'users' => $users,
+            'enrolledUserIds' => $enrolledUserIds,
             'page_title' => 'Bulk Enrollment - ' . $course['title']
         ]);
     }
@@ -186,6 +204,21 @@ class EnrollmentController extends Controller
         }
 
         $this->redirect("/enrollments/course-roster/$courseId");
+    }
+
+    /**
+     * Download CSV template for bulk enrollment
+     */
+    public function csvTemplate(): void
+    {
+        $csv = "email,first_name,last_name\n";
+        $csv .= "john.doe@example.com,John,Doe\n";
+        $csv .= "jane.smith@example.com,Jane,Smith\n";
+
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="enrollment-template.csv"');
+        echo $csv;
+        exit;
     }
 
     /**

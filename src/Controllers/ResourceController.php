@@ -4,6 +4,10 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Services\ResourceService;
+use App\Repositories\CourseRepository;
+use App\Repositories\ModuleRepository;
+use App\Repositories\LessonRepository;
+use App\Models\Course;
 use App\Core\Validator;
 
 /**
@@ -111,6 +115,51 @@ class ResourceController extends Controller
         } else {
             $this->jsonError($result['message'], null, 403);
         }
+    }
+
+    /**
+     * Course resources page
+     * Route: GET /courses/{id}/resources
+     */
+    public function coursePage(int $id): void
+    {
+        $db = $this->app()->getDatabase();
+        $courseRepo = new CourseRepository($db);
+        $course = $courseRepo->findById($id);
+
+        if (!$course) {
+            $this->session()->error('Course not found');
+            $this->redirect('/courses');
+            return;
+        }
+
+        $userId = $this->auth()->id();
+        $canManage = $this->auth()->hasRole(['admin', 'super_admin']) ||
+                     (int)$course['created_by'] === $userId;
+
+        $resources = $this->resourceService->getAllCourseResources($id);
+
+        // Get all lessons for upload form dropdown
+        $moduleRepo = new ModuleRepository($db);
+        $lessonRepo = new LessonRepository($db);
+
+        $modules = $moduleRepo->findByCourseId($id);
+        $lessons = [];
+        foreach ($modules as $module) {
+            $moduleLessons = $lessonRepo->findByModuleId($module['id']);
+            foreach ($moduleLessons as $lesson) {
+                $lesson['module_title'] = $module['title'];
+                $lessons[] = $lesson;
+            }
+        }
+
+        $this->view('resources/course-resources', [
+            'title' => 'Resources - ' . $course['title'],
+            'course' => new Course($course),
+            'resources' => $resources,
+            'lessons' => $lessons,
+            'canManage' => $canManage
+        ]);
     }
 
     /**

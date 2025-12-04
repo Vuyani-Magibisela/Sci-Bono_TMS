@@ -235,11 +235,22 @@ class ProgressRepository
     }
 
     /**
+     * Get count of completed lessons for an enrollment
+     */
+    public function getCompletedLessonsCount(int $enrollmentId): int
+    {
+        $sql = "SELECT COUNT(*) as count FROM progress
+                WHERE enrollment_id = ? AND completed = 1";
+        $result = $this->db->fetchOne($sql, [$enrollmentId]);
+        return (int)($result['count'] ?? 0);
+    }
+
+    /**
      * Get completion statistics for an enrollment
      */
     public function getEnrollmentStatistics(int $enrollmentId): array
     {
-        $sql = "SELECT 
+        $sql = "SELECT
                     COUNT(l.id) as total_lessons,
                     SUM(CASE WHEN p.completed = 1 THEN 1 ELSE 0 END) as completed_lessons,
                     SUM(CASE WHEN p.last_accessed_at IS NOT NULL THEN 1 ELSE 0 END) as accessed_lessons,
@@ -249,9 +260,9 @@ class ProgressRepository
                 INNER JOIN enrollments e ON m.course_id = e.course_id
                 LEFT JOIN progress p ON p.lesson_id = l.id AND p.enrollment_id = e.id
                 WHERE e.id = ?";
-        
+
         $result = $this->db->fetchOne($sql, [$enrollmentId]);
-        
+
         if (!$result) {
             return [
                 'total_lessons' => 0,
@@ -261,14 +272,14 @@ class ProgressRepository
                 'completion_percentage' => 0
             ];
         }
-        
+
         $totalLessons = (int)$result['total_lessons'];
         $completedLessons = (int)$result['completed_lessons'];
-        
-        $result['completion_percentage'] = $totalLessons > 0 
+
+        $result['completion_percentage'] = $totalLessons > 0
             ? round(($completedLessons / $totalLessons) * 100, 2)
             : 0;
-        
+
         return $result;
     }
 

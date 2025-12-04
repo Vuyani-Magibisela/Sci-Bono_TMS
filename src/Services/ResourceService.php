@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Repositories\ResourceRepository;
 use App\Repositories\CourseRepository;
+use App\Repositories\EnrollmentRepository;
 use App\Services\FileService;
 use App\Core\Auth;
 
@@ -16,17 +17,20 @@ class ResourceService
 {
     private ResourceRepository $resourceRepository;
     private CourseRepository $courseRepository;
+    private EnrollmentRepository $enrollmentRepository;
     private FileService $fileService;
     private Auth $auth;
 
     public function __construct(
         ResourceRepository $resourceRepository,
         CourseRepository $courseRepository,
+        EnrollmentRepository $enrollmentRepository,
         FileService $fileService,
         Auth $auth
     ) {
         $this->resourceRepository = $resourceRepository;
         $this->courseRepository = $courseRepository;
+        $this->enrollmentRepository = $enrollmentRepository;
         $this->fileService = $fileService;
         $this->auth = $auth;
     }
@@ -148,10 +152,16 @@ class ResourceService
         }
 
         // 4. Check if user is enrolled in the course
-        // TODO: Implement enrollment check when EnrollmentRepository is available
-        // For now, allow access if course is public
         $course = $this->courseRepository->findById($resource['course_id']);
+
+        // Public courses allow resource access without enrollment
         if ($course && $course['visibility'] === 'public' && $course['status'] === 'published') {
+            return ['can_access' => true];
+        }
+
+        // For non-public courses, check enrollment status
+        $enrollment = $this->enrollmentRepository->findByUserAndCourse($userId, $resource['course_id']);
+        if ($enrollment && $enrollment['status'] === 'active') {
             return ['can_access' => true];
         }
 

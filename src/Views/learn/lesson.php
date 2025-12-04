@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= csrf_token() ?>">
     <title><?= e($page_title ?? 'Lesson') ?> - Sci-Bono TMS</title>
 
     <!-- Fonts -->
@@ -292,6 +293,13 @@
         </div>
     </main>
 
+    <!-- Time Tracker -->
+    <div id="lesson-tracker"
+         data-enrollment-id="<?= $enrollment['id'] ?>"
+         data-lesson-id="<?= $lesson['id'] ?>"
+         style="display: none;">
+    </div>
+
     <!-- JavaScript -->
     <script>
         const enrollmentId = <?= $enrollment['id'] ?>;
@@ -299,5 +307,6 @@
         const apiBase = '<?= url('/api') ?>';
     </script>
     <script src="<?= asset('js/learn.js') ?>"></script>
+    <script src="<?= asset('js/lesson-tracker.js') ?>"></script>
 </body>
 </html>

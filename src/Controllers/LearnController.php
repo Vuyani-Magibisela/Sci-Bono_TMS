@@ -50,6 +50,8 @@ class LearnController extends Controller
             $this->enrollmentRepository,
             $this->courseRepository,
             $userRepository,
+            $progressRepository,
+            $db,
             $auth
         );
 

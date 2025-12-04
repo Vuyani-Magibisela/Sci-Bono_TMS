@@ -284,7 +284,6 @@ main (production-ready code)
 ---
 
 ### Week 5-6: Course Management Module
-
 #### Sprint 3 Objectives
 - ✅ Course creation and management
 - ✅ Module and lesson hierarchical structure

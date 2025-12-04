@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Repositories\EnrollmentRepository;
 use App\Repositories\CourseRepository;
 use App\Repositories\UserRepository;
+use App\Repositories\ProgressRepository;
 use App\Core\Auth;
+use App\Core\Database;
 
 /**
  * Enrollment Service
@@ -17,17 +19,23 @@ class EnrollmentService
     private EnrollmentRepository $enrollmentRepository;
     private CourseRepository $courseRepository;
     private UserRepository $userRepository;
+    private ProgressRepository $progressRepository;
+    private Database $db;
     private Auth $auth;
 
     public function __construct(
         EnrollmentRepository $enrollmentRepository,
         CourseRepository $courseRepository,
         UserRepository $userRepository,
+        ProgressRepository $progressRepository,
+        Database $db,
         Auth $auth
     ) {
         $this->enrollmentRepository = $enrollmentRepository;
         $this->courseRepository = $courseRepository;
         $this->userRepository = $userRepository;
+        $this->progressRepository = $progressRepository;
+        $this->db = $db;
         $this->auth = $auth;
     }
 
@@ -58,8 +66,33 @@ class EnrollmentService
             return ['success' => false, 'message' => 'User is already enrolled in this course.'];
         }
 
-        // 5. TODO: Check capacity (max_enrollments) if set
-        // 6. TODO: Check prerequisites if set
+        // 5. Check course capacity
+        if (!empty($course['max_enrollments'])) {
+            $currentEnrollments = $this->enrollmentRepository->count(['course_id' => $courseId]);
+            if ($currentEnrollments >= $course['max_enrollments']) {
+                return [
+                    'success' => false,
+                    'message' => 'This course has reached its maximum enrollment capacity.'
+                ];
+            }
+        }
+
+        // 6. Check prerequisites
+        if (!empty($course['prerequisites'])) {
+            $prerequisiteIds = json_decode($course['prerequisites'], true);
+            if (is_array($prerequisiteIds)) {
+                foreach ($prerequisiteIds as $prereqId) {
+                    $prereqEnrollment = $this->enrollmentRepository->findByUserAndCourse($userId, $prereqId);
+                    if (!$prereqEnrollment || $prereqEnrollment['status'] !== 'completed') {
+                        $prereqCourse = $this->courseRepository->findById($prereqId);
+                        return [
+                            'success' => false,
+                            'message' => 'You must complete "' . ($prereqCourse['title'] ?? 'prerequisite course') . '" before enrolling in this course.'
+                        ];
+                    }
+                }
+            }
+        }
 
         // 7. Create enrollment
         try {
@@ -219,20 +252,33 @@ class EnrollmentService
         // Get enrollment
         $enrollment = $this->enrollmentRepository->findById($enrollmentId);
         if (!$enrollment) {
-            return 0.0;
+            throw new \Exception('Enrollment not found');
         }
 
-        // Get total lessons in course
-        $sql = "SELECT COUNT(l.id) as total_lessons
+        // Get total lessons count for the course
+        $sql = "SELECT COUNT(DISTINCT l.id) as total_lessons
                 FROM lessons l
                 INNER JOIN modules m ON l.module_id = m.id
                 WHERE m.course_id = ?";
-        
-        $courseId = $enrollment['course_id'];
-        
-        // TODO: Execute query to get total lessons
-        // For now, return current progress
-        return (float)$enrollment['progress_percentage'];
+        $result = $this->db->fetchOne($sql, [$enrollment['course_id']]);
+        $totalLessons = (int)($result['total_lessons'] ?? 0);
+
+        if ($totalLessons === 0) {
+            return 0.0;
+        }
+
+        // Get completed lessons count
+        $completedLessons = $this->progressRepository->getCompletedLessonsCount($enrollmentId);
+
+        // Calculate percentage
+        $percentage = round(($completedLessons / $totalLessons) * 100, 2);
+
+        // Update enrollment record
+        $this->enrollmentRepository->update($enrollmentId, [
+            'progress_percentage' => $percentage
+        ]);
+
+        return $percentage;
     }
 
     /**
