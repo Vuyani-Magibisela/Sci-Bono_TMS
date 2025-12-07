@@ -74,6 +74,35 @@ return [
             '/learn/course/{id}' => 'LearnController@course',
             '/learn/lesson/{id}' => 'LearnController@lesson',
             '/learn/overview/{id}' => 'LearnController@overview',
+
+            // Assessments
+            '/courses/{id}/assessments' => 'AssessmentController@index',
+            '/courses/{id}/assessments/create' => 'AssessmentController@create',
+            '/assessments/{id}/edit' => 'AssessmentController@edit',
+            '/assessments/{id}/builder' => 'AssessmentController@builder',
+            '/assessments/{id}/instructions' => 'AssessmentController@instructions',
+            '/assessments/{id}/statistics' => 'AssessmentController@statistics',
+
+            // Submissions (Quiz Taking)
+            '/submissions/{id}/take' => 'SubmissionController@take',
+            '/submissions/{id}/review' => 'SubmissionController@review',
+            '/submissions/{id}/history' => 'SubmissionController@history',
+
+            // Grading
+            '/grading' => 'GradingController@index',
+            '/assessments/{id}/grading' => 'GradingController@index',
+            '/submissions/{id}/grade' => 'GradingController@gradeView',
+
+            // Gradebook
+            '/courses/{id}/gradebook' => 'GradebookController@courseGradebook',
+            '/assessments/{id}/gradebook' => 'GradebookController@assessmentGradebook',
+            '/gradebook/student/{id}' => 'GradebookController@studentGradebook',
+            '/gradebook/export/{id}' => 'GradebookController@export',
+
+            // Question Bank
+            '/courses/{id}/question-bank' => 'QuestionBankController@index',
+            '/question-bank/{id}' => 'QuestionBankController@show',
+            '/question-bank/{id}/edit' => 'QuestionBankController@edit',
         ],
         'POST' => [
             '/auth/logout' => 'AuthController@logout',
@@ -124,6 +153,42 @@ return [
             '/api/progress/initialize' => 'ProgressController@apiInitializeProgress',
             '/api/progress/bulk-complete' => 'ProgressController@apiBulkMarkComplete',
             '/api/progress/reset' => 'ProgressController@apiResetProgress',
+
+            // Assessment Management
+            '/courses/{id}/assessments' => 'AssessmentController@store',
+            '/assessments/{id}' => 'AssessmentController@update',
+            '/assessments/{id}/delete' => 'AssessmentController@destroy',
+            '/assessments/{id}/publish' => 'AssessmentController@publish',
+            '/assessments/{id}/archive' => 'AssessmentController@archive',
+            '/assessments/{id}/duplicate' => 'AssessmentController@duplicate',
+
+            // Questions (AJAX)
+            '/assessments/{id}/questions' => 'QuestionController@store',
+            '/questions/{id}' => 'QuestionController@update',
+            '/questions/{id}/delete' => 'QuestionController@destroy',
+            '/questions/reorder' => 'QuestionController@reorder',
+            '/questions/{id}/clone' => 'QuestionController@clone',
+            '/questions/{id}/export-to-bank' => 'QuestionController@exportToBank',
+            '/assessments/{id}/import-from-bank' => 'QuestionController@importFromBank',
+
+            // Submissions (Quiz Taking)
+            '/assessments/{id}/start' => 'SubmissionController@startAttempt',
+            '/submissions/{id}/save' => 'SubmissionController@saveProgress',
+            '/submissions/{id}/save-answer' => 'SubmissionController@saveAnswer',
+            '/submissions/{id}/submit' => 'SubmissionController@submit',
+            '/submissions/{id}/upload-file' => 'SubmissionController@uploadFile',
+
+            // Grading
+            '/submissions/{id}/grade' => 'GradingController@saveGrades',
+            '/answers/{id}/grade' => 'GradingController@gradeAnswer',
+            '/assessments/{id}/release-grades' => 'GradingController@releaseGrades',
+            '/submissions/{id}/release-grade' => 'GradingController@releaseGrade',
+
+            // Question Bank
+            '/courses/{id}/question-bank' => 'QuestionBankController@store',
+            '/question-bank/{id}' => 'QuestionBankController@update',
+            '/question-bank/{id}/delete' => 'QuestionBankController@destroy',
+            '/question-bank/{id}/duplicate' => 'QuestionBankController@duplicate',
         ],
     ],
 
