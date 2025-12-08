@@ -5,7 +5,7 @@
         <div class="col-12 text-center">
             <h1 class="display-4 fw-bold text-primary mb-3">Sci-Bono TMS</h1>
             <p class="lead text-muted">Training Management System - Development Status</p>
-            <div class="badge bg-success text-white fs-6 mb-2">✓ Sprint 4 Complete: Learning Interface</div>
+            <div class="badge bg-success text-white fs-6 mb-2">✓ Sprint 5 Complete: Assessment System</div>
             <div class="badge bg-info text-white fs-6">Version <?= e($version) ?></div>
         </div>
     </div>
@@ -66,30 +66,30 @@
             </div>
         </div>
 
-        <!-- Sprint 4 Features -->
+        <!-- Sprint 5 Features -->
         <div class="col-md-6 col-lg-4">
             <div class="card h-100 shadow-sm border-0">
                 <div class="card-body">
                     <h5 class="card-title text-success">
-                        <i class="fas fa-rocket me-2"></i>Sprint 4 Features
+                        <i class="fas fa-rocket me-2"></i>Sprint 5 Features
                     </h5>
                     <hr>
                     <ul class="list-group list-group-flush small">
                         <li class="list-group-item">
                             <i class="fas fa-check-circle text-success me-2"></i>
-                            <strong>Enrollment System:</strong> Course enrollment & management
+                            <strong>8 Question Types:</strong> MCQ, Essay, File Upload & more
                         </li>
                         <li class="list-group-item">
                             <i class="fas fa-check-circle text-success me-2"></i>
-                            <strong>Progress Tracking:</strong> Lesson completion & statistics
+                            <strong>Auto-Grading:</strong> Intelligent grading for 6 types
                         </li>
                         <li class="list-group-item">
                             <i class="fas fa-check-circle text-success me-2"></i>
-                            <strong>Learning Interface:</strong> Responsive lesson viewer
+                            <strong>Quiz Taking:</strong> Timer, auto-save, navigation
                         </li>
                         <li class="list-group-item">
                             <i class="fas fa-check-circle text-success me-2"></i>
-                            <strong>Notes & Resources:</strong> Auto-save notes & downloads
+                            <strong>Gradebook:</strong> Statistics, exports, analytics
                         </li>
                     </ul>
                 </div>
@@ -159,12 +159,12 @@
                     <div class="mb-3">
                         <div class="d-flex justify-content-between mb-1">
                             <small class="fw-bold">Sprint 5: Assessment System</small>
-                            <small class="text-warning">⏳ Pending</small>
+                            <small class="text-success">✓ Complete</small>
                         </div>
                         <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
                         </div>
-                        <small class="text-muted">Quizzes, Exams, Grading, Reports</small>
+                        <small class="text-muted">8 Question Types, Auto-Grading, Gradebook</small>
                     </div>
 
                     <!-- Sprint 6 -->
@@ -196,63 +196,63 @@
                                 <i class="fas fa-check"></i>
                             </div>
                             <div class="timeline-content">
-                                <h6 class="mb-1">Sprint 4 Completed</h6>
+                                <h6 class="mb-1">Sprint 5 Completed</h6>
                                 <p class="text-muted small mb-1">
-                                    Learning interface with lesson viewer, progress tracking, and notes functionality
+                                    Complete assessment system with 8 question types, auto-grading, and gradebook
                                 </p>
-                                <small class="text-muted">December 2, 2025</small>
+                                <small class="text-muted">December 8, 2025</small>
                             </div>
                         </div>
 
                         <div class="timeline-item mb-3">
                             <div class="timeline-badge bg-success">
-                                <i class="fas fa-check"></i>
+                                <i class="fas fa-graduation-cap"></i>
                             </div>
                             <div class="timeline-content">
-                                <h6 class="mb-1">100% Test Coverage</h6>
+                                <h6 class="mb-1">Auto-Grading Engine</h6>
                                 <p class="text-muted small mb-1">
-                                    All 15 integration tests passing for Sprint 4 features
+                                    Intelligent grading for 6 question types with partial credit support
                                 </p>
-                                <small class="text-muted">December 2, 2025</small>
+                                <small class="text-muted">December 8, 2025</small>
                             </div>
                         </div>
 
                         <div class="timeline-item mb-3">
                             <div class="timeline-badge bg-info">
-                                <i class="fas fa-book"></i>
+                                <i class="fas fa-clock"></i>
                             </div>
                             <div class="timeline-content">
-                                <h6 class="mb-1">Documentation Complete</h6>
+                                <h6 class="mb-1">Timed Assessments</h6>
                                 <p class="text-muted small mb-1">
-                                    API docs, database schema, user guide, and implementation summary
+                                    Timer with countdown, warnings, auto-save, and auto-submit functionality
                                 </p>
-                                <small class="text-muted">December 2, 2025</small>
+                                <small class="text-muted">December 8, 2025</small>
                             </div>
                         </div>
 
                         <div class="timeline-item mb-3">
                             <div class="timeline-badge bg-primary">
-                                <i class="fas fa-code"></i>
+                                <i class="fas fa-database"></i>
                             </div>
                             <div class="timeline-content">
-                                <h6 class="mb-1">15 API Endpoints</h6>
+                                <h6 class="mb-1">Question Bank System</h6>
                                 <p class="text-muted small mb-1">
-                                    RESTful APIs for enrollment, progress tracking, and reporting
+                                    Reusable question library with categorization, tagging, and import/export
                                 </p>
-                                <small class="text-muted">December 2, 2025</small>
+                                <small class="text-muted">December 8, 2025</small>
                             </div>
                         </div>
 
                         <div class="timeline-item mb-3">
                             <div class="timeline-badge bg-warning">
-                                <i class="fas fa-mobile-alt"></i>
+                                <i class="fas fa-chart-bar"></i>
                             </div>
                             <div class="timeline-content">
-                                <h6 class="mb-1">Mobile Responsive</h6>
+                                <h6 class="mb-1">Comprehensive Gradebook</h6>
                                 <p class="text-muted small mb-1">
-                                    Learning interface optimized for desktop, tablet, and mobile
+                                    Statistics, grade distribution, CSV export, and analytics
                                 </p>
-                                <small class="text-muted">December 2, 2025</small>
+                                <small class="text-muted">December 8, 2025</small>
                             </div>
                         </div>
                     </div>
