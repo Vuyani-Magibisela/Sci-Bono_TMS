@@ -205,15 +205,27 @@ class UserRepository
     }
 
     /**
-     * Assign a role to a user
+     * Assign a role to a user by role name or ID
      *
      * @param int $userId User ID
-     * @param int $roleId Role ID
+     * @param string|int $role Role name (e.g., 'admin') or role ID
      * @param int|null $organizationId Optional organization ID for scoped roles
      * @return bool True on success
      */
-    public function assignRole(int $userId, int $roleId, ?int $organizationId = null): bool
+    public function assignRole(int $userId, string|int $role, ?int $organizationId = null): bool
     {
+        // If role is a string (role name), get the role ID
+        if (is_string($role)) {
+            $sql = "SELECT id FROM roles WHERE name = ?";
+            $roleData = $this->db->fetchOne($sql, [$role]);
+            if (!$roleData) {
+                return false;
+            }
+            $roleId = $roleData['id'];
+        } else {
+            $roleId = $role;
+        }
+
         $data = [
             'user_id' => $userId,
             'role_id' => $roleId,
@@ -294,29 +306,55 @@ class UserRepository
      * @param int $offset Offset for pagination
      * @return array Array of users
      */
-    public function findAll(array $filters = [], int $limit = 20, int $offset = 0): array
+    public function findAll(array $filters = [], int $limit = 1000, int $offset = 0): array
     {
-        $sql = "SELECT u.*, o.name as organization_name
+        $sql = "SELECT DISTINCT u.*, o.name as organization_name
                 FROM users u
                 LEFT JOIN organizations o ON u.organization_id = o.id
-                WHERE u.deleted_at IS NULL";
+                LEFT JOIN user_roles ur ON u.id = ur.user_id
+                LEFT JOIN roles r ON ur.role_id = r.id
+                WHERE 1=1";
 
         $params = [];
 
-        // Apply filters
-        if (!empty($filters['status'])) {
-            $sql .= " AND u.status = ?";
-            $params[] = $filters['status'];
+        // Search filter
+        if (!empty($filters['search'])) {
+            $sql .= " AND (u.first_name LIKE ? OR u.last_name LIKE ? OR u.email LIKE ?)";
+            $searchTerm = '%' . $filters['search'] . '%';
+            $params[] = $searchTerm;
+            $params[] = $searchTerm;
+            $params[] = $searchTerm;
         }
 
+        // Role filter
+        if (!empty($filters['role'])) {
+            $sql .= " AND r.name = ?";
+            $params[] = $filters['role'];
+        }
+
+        // Organization filter
         if (!empty($filters['organization_id'])) {
             $sql .= " AND u.organization_id = ?";
             $params[] = $filters['organization_id'];
         }
 
-        $sql .= " ORDER BY u.created_at DESC LIMIT ? OFFSET ?";
-        $params[] = $limit;
-        $params[] = $offset;
+        // Active/Inactive filter
+        if (isset($filters['active_only']) && $filters['active_only']) {
+            $sql .= " AND u.deleted_at IS NULL";
+        } elseif (isset($filters['inactive_only']) && $filters['inactive_only']) {
+            $sql .= " AND u.deleted_at IS NOT NULL";
+        } else {
+            // Default: show only active users
+            $sql .= " AND u.deleted_at IS NULL";
+        }
+
+        $sql .= " ORDER BY u.created_at DESC";
+
+        if ($limit > 0) {
+            $sql .= " LIMIT ? OFFSET ?";
+            $params[] = $limit;
+            $params[] = $offset;
+        }
 
         return $this->db->fetchAll($sql, $params);
     }
@@ -343,5 +381,40 @@ class UserRepository
         }
 
         return (int) $this->db->fetchColumn($sql, $params);
+    }
+
+    /**
+     * Remove all roles from a user
+     *
+     * @param int $userId User ID
+     * @return bool True on success
+     */
+    public function removeAllRoles(int $userId): bool
+    {
+        return $this->db->delete('user_roles', 'user_id = ?', [$userId]) >= 0;
+    }
+
+    /**
+     * Get count of enrollments for a user
+     *
+     * @param int $userId User ID
+     * @return int Count of enrollments
+     */
+    public function getEnrollmentsCount(int $userId): int
+    {
+        $sql = "SELECT COUNT(*) FROM enrollments WHERE user_id = ? AND deleted_at IS NULL";
+        return (int) $this->db->fetchColumn($sql, [$userId]);
+    }
+
+    /**
+     * Get count of courses created by a user
+     *
+     * @param int $userId User ID
+     * @return int Count of courses
+     */
+    public function getCoursesCreatedCount(int $userId): int
+    {
+        $sql = "SELECT COUNT(*) FROM courses WHERE created_by = ? AND deleted_at IS NULL";
+        return (int) $this->db->fetchColumn($sql, [$userId]);
     }
 }

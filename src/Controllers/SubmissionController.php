@@ -8,7 +8,9 @@ use App\Core\Session;
 use App\Services\SubmissionService;
 use App\Services\AssessmentService;
 use App\Services\QuestionService;
+use App\Services\FileService;
 use App\Repositories\EnrollmentRepository;
+use App\Repositories\QuestionRepository;
 use App\Core\Database;
 
 /**
@@ -21,7 +23,9 @@ class SubmissionController extends Controller
     private SubmissionService $submissionService;
     private AssessmentService $assessmentService;
     private QuestionService $questionService;
+    private FileService $fileService;
     private EnrollmentRepository $enrollmentRepo;
+    private QuestionRepository $questionRepo;
 
     public function __construct()
     {
@@ -30,7 +34,9 @@ class SubmissionController extends Controller
         $this->submissionService = new SubmissionService($db);
         $this->assessmentService = new AssessmentService($db);
         $this->questionService = new QuestionService($db);
+        $this->fileService = new FileService();
         $this->enrollmentRepo = new EnrollmentRepository($db);
+        $this->questionRepo = new QuestionRepository($db);
     }
 
     /**
@@ -260,27 +266,46 @@ class SubmissionController extends Controller
         $questionId = (int)($_POST['question_id'] ?? 0);
         $file = $_FILES['file'];
 
-        // Validate file
-        if ($file['error'] !== UPLOAD_ERR_OK) {
+        // Get question settings for file validation
+        $question = $this->questionRepo->findById($questionId);
+        if (!$question) {
             $this->jsonResponse([
                 'success' => false,
-                'message' => 'File upload failed'
+                'message' => 'Question not found'
             ]);
             return;
         }
 
-        // Get allowed types and max size from question settings
-        // TODO: Implement file validation and storage
+        // Parse settings JSON (contains allowed_types and max_size for file uploads)
+        $settings = json_decode($question['settings'] ?? '{}', true);
+        $allowedTypes = $settings['allowed_types'] ?? ['pdf', 'doc', 'docx', 'txt'];
+        $maxSizeMB = $settings['max_size'] ?? 10; // Default 10MB
+        $maxSizeBytes = $maxSizeMB * 1024 * 1024;
 
-        // For now, simple storage
+        // Validate file with comprehensive security checks
+        $validation = $this->fileService->validateSubmissionFile($file, $allowedTypes, $maxSizeBytes);
+
+        if (!$validation['valid']) {
+            $this->jsonResponse([
+                'success' => false,
+                'message' => $validation['message'],
+                'details' => $validation['details'] ?? []
+            ]);
+            return;
+        }
+
+        // Secure file storage
         $uploadDir = __DIR__ . '/../../storage/uploads/submissions/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }
 
-        $fileName = uniqid() . '_' . basename($file['name']);
+        // Use secure filename generation (not predictable uniqid)
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $fileName = $this->fileService->generateSecureFilename($ext);
         $filePath = $uploadDir . $fileName;
 
+        // Move uploaded file
         if (!move_uploaded_file($file['tmp_name'], $filePath)) {
             $this->jsonResponse([
                 'success' => false,

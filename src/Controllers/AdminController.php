@@ -11,6 +11,17 @@ use App\Core\Controller;
  */
 class AdminController extends Controller
 {
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Require admin role for all admin controller methods
+        if (!$this->auth->hasRole(['super_admin', 'admin'])) {
+            redirect('/dashboard');
+            exit;
+        }
+    }
+
     /**
      * Display development status page
      *

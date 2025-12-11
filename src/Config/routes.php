@@ -12,9 +12,43 @@
  * - {id} - Numeric ID
  * - {slug} - Alphanumeric slug (lowercase, hyphens)
  * - {any} - Any character except slash
+ *
+ * Rate Limiting:
+ * Routes that should have rate limiting applied are listed in 'rate_limited' section
+ * Types: auth, api, submission, upload, password_reset
  */
 
 return [
+    // Rate-limited routes (apply RateLimitMiddleware)
+    'rate_limited' => [
+        // Authentication endpoints (5 requests per 5 minutes)
+        'auth' => [
+            '/auth/login',
+            '/auth/register',
+        ],
+        // Password reset (3 requests per 10 minutes)
+        'password_reset' => [
+            '/auth/forgot-password',
+        ],
+        // Assessment submission endpoints (30 requests per minute)
+        'submission' => [
+            '/submissions/{id}/save',
+            '/submissions/{id}/save-answer',
+            '/submissions/{id}/submit',
+        ],
+        // File upload endpoints (10 requests per minute)
+        'upload' => [
+            '/submissions/{id}/upload-file',
+            '/blocks/upload',
+            '/resources',
+        ],
+        // API endpoints (60 requests per minute)
+        'api' => [
+            '/api/progress/mark-complete',
+            '/api/progress/update-time',
+            '/api/enrollments/enroll',
+        ],
+    ],
     // Public routes (no authentication required)
     'public' => [
         'GET' => [
@@ -63,6 +97,7 @@ return [
             '/api/enrollments/my' => 'EnrollmentController@apiMyEnrollments',
             '/api/enrollments/roster/{id}' => 'EnrollmentController@apiCourseRoster',
             '/api/enrollments/check/{id}' => 'EnrollmentController@apiCheckEnrollment',
+            '/api/enrollments/{id}/progress' => 'EnrollmentController@apiGetProgress',
 
             // Progress Tracking
             '/progress/report/{id}' => 'ProgressController@viewReport',
@@ -78,6 +113,9 @@ return [
             // Assessments
             '/courses/{id}/assessments' => 'AssessmentController@index',
             '/courses/{id}/assessments/create' => 'AssessmentController@create',
+
+            // Questions (AJAX)
+            '/questions/{id}/edit' => 'QuestionController@edit',
             '/assessments/{id}/edit' => 'AssessmentController@edit',
             '/assessments/{id}/builder' => 'AssessmentController@builder',
             '/assessments/{id}/instructions' => 'AssessmentController@instructions',
@@ -143,6 +181,7 @@ return [
 
             // Enrollment API
             '/api/enrollments/enroll' => 'EnrollmentController@apiEnroll',
+            '/api/enrollments/{id}/delete' => 'EnrollmentController@apiDeleteEnrollment',
 
             // Progress Tracking API
             '/api/progress/mark-complete' => 'ProgressController@apiMarkComplete',
@@ -169,7 +208,7 @@ return [
             '/questions/reorder' => 'QuestionController@reorder',
             '/questions/{id}/clone' => 'QuestionController@clone',
             '/questions/{id}/export-to-bank' => 'QuestionController@exportToBank',
-            '/assessments/{id}/import-from-bank' => 'QuestionController@importFromBank',
+            '/assessments/{id}/import-from-bank' => 'QuestionBankController@importToAssessment',
 
             // Submissions (Quiz Taking)
             '/assessments/{id}/start' => 'SubmissionController@startAttempt',
@@ -197,9 +236,48 @@ return [
         'GET' => [
             '/admin/dev-status' => 'AdminController@devStatus',
             '/admin/dev_status' => 'AdminController@devStatus',
+
+            // User Management
+            '/admin/users' => 'UserManagementController@index',
+            '/admin/users/create' => 'UserManagementController@create',
+            '/admin/users/{id}/edit' => 'UserManagementController@edit',
+            '/admin/users/{id}' => 'UserManagementController@show',
+            '/admin/users/bulk-import' => 'UserManagementController@bulkImportForm',
+            '/admin/users/export' => 'UserManagementController@export',
+
+            // Organization Management
+            '/admin/organizations' => 'OrganizationManagementController@index',
+            '/admin/organizations/create' => 'OrganizationManagementController@create',
+            '/admin/organizations/{id}/edit' => 'OrganizationManagementController@edit',
+            '/admin/organizations/{id}' => 'OrganizationManagementController@show',
+
+            // System Health Monitoring
+            '/admin/system-health' => 'SystemHealthController@index',
+            '/admin/system-health/api' => 'SystemHealthController@apiStatus',
+
+            // Reports & Analytics
+            '/admin/reports' => 'ReportsController@index',
+            '/admin/reports/user-activity' => 'ReportsController@userActivity',
+            '/admin/reports/course-performance' => 'ReportsController@coursePerformance',
+            '/admin/reports/enrollment-trends' => 'ReportsController@enrollmentTrends',
+            '/admin/reports/assessment-analytics' => 'ReportsController@assessmentAnalytics',
+            '/admin/reports/organization-report' => 'ReportsController@organizationReport',
+            '/admin/reports/export' => 'ReportsController@export',
         ],
         'POST' => [
-            // Will be populated in future sprints
+            // User Management
+            '/admin/users' => 'UserManagementController@store',
+            '/admin/users/{id}' => 'UserManagementController@update',
+            '/admin/users/{id}/delete' => 'UserManagementController@destroy',
+            '/admin/users/{id}/activate' => 'UserManagementController@activate',
+            '/admin/users/{id}/deactivate' => 'UserManagementController@deactivate',
+            '/admin/users/bulk-import' => 'UserManagementController@bulkImport',
+            '/admin/users/bulk-action' => 'UserManagementController@bulkAction',
+
+            // Organization Management
+            '/admin/organizations' => 'OrganizationManagementController@store',
+            '/admin/organizations/{id}' => 'OrganizationManagementController@update',
+            '/admin/organizations/{id}/delete' => 'OrganizationManagementController@destroy',
         ],
     ],
 ];

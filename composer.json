@@ -9,6 +9,10 @@
         "phpoffice/phpspreadsheet": "^1.29",
         "vlucas/phpdotenv": "^5.5"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "mockery/mockery": "^1.6"
+    },
     "autoload": {
         "psr-4": {
             "App\\": "src/"
@@ -18,6 +22,18 @@
             "src/Helpers/constants.php",
             "src/Helpers/api_helpers.php"
         ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite=Unit",
+        "test:integration": "phpunit --testsuite=Integration",
+        "test:security": "phpunit --testsuite=Security",
+        "test:coverage": "phpunit --coverage-html coverage/html"
     },
     "config": {
         "optimize-autoloader": true,

@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Repositories\ResourceRepository;
 use App\Repositories\CourseRepository;
 use App\Repositories\EnrollmentRepository;
+use App\Repositories\CourseTrainerRepository;
 use App\Services\FileService;
 use App\Core\Auth;
+use App\Core\Database;
 
 /**
  * Resource Service
@@ -18,6 +20,7 @@ class ResourceService
     private ResourceRepository $resourceRepository;
     private CourseRepository $courseRepository;
     private EnrollmentRepository $enrollmentRepository;
+    private CourseTrainerRepository $courseTrainerRepository;
     private FileService $fileService;
     private Auth $auth;
 
@@ -33,6 +36,10 @@ class ResourceService
         $this->enrollmentRepository = $enrollmentRepository;
         $this->fileService = $fileService;
         $this->auth = $auth;
+
+        // Initialize CourseTrainerRepository
+        $db = Database::getInstance();
+        $this->courseTrainerRepository = new CourseTrainerRepository($db);
     }
 
     /**
@@ -247,8 +254,10 @@ class ResourceService
             return true;
         }
 
-        // Trainers assigned to the course can manage (future enhancement)
-        // TODO: Check if user has trainer role and is assigned to this course
+        // Check if user has trainer role and is assigned to this course
+        if ($this->auth->hasRole(['trainer'])) {
+            return $this->courseTrainerRepository->isTrainerAssignedToCourse($userId, $courseId);
+        }
 
         return false;
     }

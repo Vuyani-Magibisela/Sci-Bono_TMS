@@ -319,3 +319,24 @@ if (!function_exists('log_message')) {
         @file_put_contents($logFile, $logEntry, FILE_APPEND);
     }
 }
+
+if (!function_exists('auth')) {
+    /**
+     * Get Auth instance from Application
+     *
+     * @return \App\Core\Auth
+     */
+    function auth(): \App\Core\Auth
+    {
+        static $auth = null;
+
+        if ($auth === null) {
+            $app = \App\Core\Application::getInstance();
+            $session = $app->getSession();
+            $db = $app->getDatabase();
+            $auth = new \App\Core\Auth($session, $db);
+        }
+
+        return $auth;
+    }
+}

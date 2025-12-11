@@ -23,6 +23,44 @@ class FileService
         'mp3', 'wav', 'ogg'
     ];
 
+    /**
+     * Allowed MIME types mapped to extensions
+     * Used for MIME type validation (more secure than extension-only check)
+     */
+    private array $allowedMimeTypes = [
+        // Images
+        'image/jpeg' => ['jpg', 'jpeg'],
+        'image/png' => ['png'],
+        'image/gif' => ['gif'],
+        'image/webp' => ['webp'],
+        'image/svg+xml' => ['svg'],
+        // Documents
+        'application/pdf' => ['pdf'],
+        'application/msword' => ['doc'],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['docx'],
+        'application/vnd.ms-excel' => ['xls'],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['xlsx'],
+        'application/vnd.ms-powerpoint' => ['ppt'],
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => ['pptx'],
+        'text/plain' => ['txt'],
+        'text/csv' => ['csv'],
+        // Archives
+        'application/zip' => ['zip'],
+        'application/x-rar-compressed' => ['rar'],
+        'application/x-7z-compressed' => ['7z'],
+        // Videos
+        'video/mp4' => ['mp4'],
+        'video/x-msvideo' => ['avi'],
+        'video/quicktime' => ['mov'],
+        'video/x-ms-wmv' => ['wmv'],
+        'video/x-flv' => ['flv'],
+        'video/webm' => ['webm'],
+        // Audio
+        'audio/mpeg' => ['mp3'],
+        'audio/wav' => ['wav'],
+        'audio/ogg' => ['ogg']
+    ];
+
     private array $maxSizeByType = [
         'image' => 5 * 1024 * 1024,      // 5MB for images
         'video' => 100 * 1024 * 1024,    // 100MB for videos
@@ -141,5 +179,198 @@ class FileService
             return unlink($fullPath);
         }
         return false;
+    }
+
+    /**
+     * Verify MIME type of uploaded file
+     *
+     * @param array $file The uploaded file array
+     * @return bool True if MIME type is allowed, false otherwise
+     */
+    public function verifyMimeType(array $file): bool
+    {
+        if (!isset($file['tmp_name']) || !file_exists($file['tmp_name'])) {
+            return false;
+        }
+
+        // Get actual MIME type from file content (more secure than relying on browser)
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mimeType = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+
+        // Check if MIME type is in allowed list
+        return array_key_exists($mimeType, $this->allowedMimeTypes);
+    }
+
+    /**
+     * Validate file size against a maximum
+     *
+     * @param array $file The uploaded file array
+     * @param int $maxSize Maximum size in bytes
+     * @return array ['valid' => bool, 'message' => string]
+     */
+    public function validateFileSize(array $file, int $maxSize): array
+    {
+        if (!isset($file['size'])) {
+            return ['valid' => false, 'message' => 'File size information missing'];
+        }
+
+        if ($file['size'] > $maxSize) {
+            $readable = $this->formatBytes($maxSize);
+            return [
+                'valid' => false,
+                'message' => "File size exceeds maximum of {$readable}"
+            ];
+        }
+
+        if ($file['size'] === 0) {
+            return ['valid' => false, 'message' => 'File is empty'];
+        }
+
+        return ['valid' => true, 'message' => ''];
+    }
+
+    /**
+     * Validate submission file with strict security checks
+     *
+     * @param array $file The uploaded file array
+     * @param array $allowedTypes Array of allowed file extensions
+     * @param int $maxSize Maximum file size in bytes
+     * @return array ['valid' => bool, 'message' => string, 'details' => array]
+     */
+    public function validateSubmissionFile(array $file, array $allowedTypes, int $maxSize): array
+    {
+        // Check for upload errors
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            $errorMessages = [
+                UPLOAD_ERR_INI_SIZE => 'File exceeds upload_max_filesize directive',
+                UPLOAD_ERR_FORM_SIZE => 'File exceeds MAX_FILE_SIZE directive',
+                UPLOAD_ERR_PARTIAL => 'File was only partially uploaded',
+                UPLOAD_ERR_NO_FILE => 'No file was uploaded',
+                UPLOAD_ERR_NO_TMP_DIR => 'Missing temporary folder',
+                UPLOAD_ERR_CANT_WRITE => 'Failed to write file to disk',
+                UPLOAD_ERR_EXTENSION => 'File upload stopped by extension',
+            ];
+
+            $message = $errorMessages[$file['error']] ?? 'Unknown upload error';
+            return ['valid' => false, 'message' => $message, 'details' => []];
+        }
+
+        // Validate file extension
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $allowedExtensions = array_map('strtolower', $allowedTypes);
+
+        if (!in_array($ext, $allowedExtensions)) {
+            return [
+                'valid' => false,
+                'message' => 'File type not allowed. Allowed types: ' . implode(', ', $allowedTypes),
+                'details' => ['extension' => $ext, 'allowed' => $allowedTypes]
+            ];
+        }
+
+        // Validate MIME type (security)
+        if (!$this->verifyMimeType($file)) {
+            return [
+                'valid' => false,
+                'message' => 'File MIME type not allowed or does not match extension',
+                'details' => ['extension' => $ext]
+            ];
+        }
+
+        // Validate file size
+        $sizeCheck = $this->validateFileSize($file, $maxSize);
+        if (!$sizeCheck['valid']) {
+            return [
+                'valid' => false,
+                'message' => $sizeCheck['message'],
+                'details' => ['size' => $file['size'], 'max' => $maxSize]
+            ];
+        }
+
+        // Scan file for malicious content (hook for future virus scanning)
+        $scanResult = $this->scanFile($file['tmp_name']);
+        if (!$scanResult['safe']) {
+            return [
+                'valid' => false,
+                'message' => 'File failed security scan',
+                'details' => $scanResult
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'message' => 'File validation passed',
+            'details' => [
+                'extension' => $ext,
+                'size' => $file['size'],
+                'mime_type' => $this->getMimeType($file['tmp_name'])
+            ]
+        ];
+    }
+
+    /**
+     * Scan file for malicious content
+     * Hook for future virus scanning integration (ClamAV, etc.)
+     *
+     * @param string $filePath Path to file to scan
+     * @return array ['safe' => bool, 'reason' => string]
+     */
+    public function scanFile(string $filePath): array
+    {
+        // Basic checks for now
+        if (!file_exists($filePath)) {
+            return ['safe' => false, 'reason' => 'File does not exist'];
+        }
+
+        // Check for PHP code injection in uploaded files
+        $content = file_get_contents($filePath, false, null, 0, 1024); // Read first 1KB
+
+        // Detect PHP tags (security risk)
+        if (strpos($content, '<?php') !== false || strpos($content, '<?=') !== false) {
+            return ['safe' => false, 'reason' => 'PHP code detected in file'];
+        }
+
+        // TODO: Integrate with ClamAV or similar antivirus scanner
+        // Example: exec("clamscan --stdout {$filePath}", $output, $returnCode);
+        // if ($returnCode !== 0) {
+        //     return ['safe' => false, 'reason' => 'Virus detected'];
+        // }
+
+        return ['safe' => true, 'reason' => ''];
+    }
+
+    /**
+     * Get MIME type of a file
+     *
+     * @param string $filePath Path to the file
+     * @return string MIME type
+     */
+    private function getMimeType(string $filePath): string
+    {
+        if (!file_exists($filePath)) {
+            return 'application/octet-stream';
+        }
+
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mimeType = finfo_file($finfo, $filePath);
+        finfo_close($finfo);
+
+        return $mimeType ?: 'application/octet-stream';
+    }
+
+    /**
+     * Generate a secure random filename
+     * More secure than uniqid() which is predictable
+     *
+     * @param string $extension File extension
+     * @return string Secure random filename
+     */
+    public function generateSecureFilename(string $extension): string
+    {
+        // Use random_bytes for cryptographically secure random string
+        $randomString = bin2hex(random_bytes(16)); // 32 character hex string
+        $timestamp = time();
+
+        return "{$randomString}_{$timestamp}.{$extension}";
     }
 }

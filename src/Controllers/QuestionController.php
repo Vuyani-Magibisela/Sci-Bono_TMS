@@ -297,6 +297,130 @@ class QuestionController extends Controller
     }
 
     /**
+     * Get question data for editing (AJAX)
+     */
+    public function edit(int $questionId): void
+    {
+        Auth::requireRole(['Super Admin', 'Admin', 'Trainer']);
+
+        $result = $this->questionService->getQuestionWithOptions($questionId);
+
+        if ($result['success']) {
+            $this->jsonResponse([
+                'success' => true,
+                'question' => $result['data']
+            ]);
+        } else {
+            $this->jsonResponse([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+        }
+    }
+
+    /**
+     * Update existing question
+     */
+    public function update(int $questionId): void
+    {
+        Auth::requireRole(['Super Admin', 'Admin', 'Trainer']);
+
+        // Get the question to determine its type
+        $existingQuestion = $this->questionService->getQuestionWithOptions($questionId);
+        if (!$existingQuestion['success']) {
+            $this->jsonResponse([
+                'success' => false,
+                'message' => 'Question not found'
+            ]);
+            return;
+        }
+
+        $type = $existingQuestion['data']['type'];
+        $questionData = [
+            'question_text' => $_POST['question_text'] ?? '',
+            'question_image' => $_POST['question_image'] ?? null,
+            'explanation' => $_POST['explanation'] ?? null,
+            'points' => (float)($_POST['points'] ?? 1)
+        ];
+
+        $result = null;
+
+        // Handle different question types
+        switch ($type) {
+            case 'multiple_choice':
+            case 'multiple_select':
+                $options = $this->parseOptions($_POST['options'] ?? []);
+                $result = $this->questionService->updateQuestionWithOptions(
+                    $questionId,
+                    $questionData,
+                    $options
+                );
+                break;
+
+            case 'true_false':
+                $settings = [
+                    'correct_answer' => $_POST['correct_answer'] ?? 'true'
+                ];
+                $questionData['settings'] = json_encode($settings);
+                $result = $this->questionService->updateQuestion($questionId, $questionData);
+                break;
+
+            case 'short_answer':
+                $settings = [
+                    'accepted_answers' => array_filter(explode(',', $_POST['accepted_answers'] ?? '')),
+                    'case_sensitive' => isset($_POST['case_sensitive'])
+                ];
+                $questionData['settings'] = json_encode($settings);
+                $result = $this->questionService->updateQuestion($questionId, $questionData);
+                break;
+
+            case 'essay':
+                $settings = [
+                    'min_words' => (int)($_POST['min_words'] ?? 0),
+                    'max_words' => (int)($_POST['max_words'] ?? 0)
+                ];
+                $questionData['settings'] = json_encode($settings);
+                $result = $this->questionService->updateQuestion($questionId, $questionData);
+                break;
+
+            case 'file_upload':
+                $settings = [
+                    'allowed_types' => array_filter(explode(',', $_POST['allowed_types'] ?? 'pdf,doc,docx')),
+                    'max_size' => (int)($_POST['max_size'] ?? 10)
+                ];
+                $questionData['settings'] = json_encode($settings);
+                $result = $this->questionService->updateQuestion($questionId, $questionData);
+                break;
+
+            case 'matching':
+                $leftItems = $_POST['left_items'] ?? [];
+                $rightItems = $_POST['right_items'] ?? [];
+                $options = $this->parseMatchingOptions($leftItems, $rightItems);
+                $result = $this->questionService->updateQuestionWithOptions(
+                    $questionId,
+                    $questionData,
+                    $options
+                );
+                break;
+
+            case 'fill_blank':
+                $blanks = $this->parseBlanks($_POST['blanks'] ?? []);
+                $questionData['settings'] = json_encode(['blanks' => $blanks]);
+                $result = $this->questionService->updateQuestion($questionId, $questionData);
+                break;
+
+            default:
+                $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Invalid question type'
+                ]);
+                return;
+        }
+
+        $this->jsonResponse($result);
+    }
+
+    /**
      * Send JSON response
      */
     private function jsonResponse(array $data): void

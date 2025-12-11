@@ -40,12 +40,76 @@
                                 Home
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a href="<?= url('/test-db') ?>" class="nav-link <?= ($currentPage ?? '') === 'test-db' ? 'active' : '' ?>">
-                                Test Database
-                            </a>
-                        </li>
-                        <!-- More navigation items will be added when authentication is implemented -->
+
+                        <?php if (auth()->check()): ?>
+                            <!-- Authenticated User Navigation -->
+                            <li class="nav-item">
+                                <a href="<?= url('/dashboard') ?>" class="nav-link <?= ($currentPage ?? '') === 'dashboard' ? 'active' : '' ?>">
+                                    Dashboard
+                                </a>
+                            </li>
+
+                            <?php if (auth()->hasRole(['super_admin', 'admin'])): ?>
+                                <li class="nav-item">
+                                    <a href="<?= url('/admin/users') ?>" class="nav-link <?= ($currentPage ?? '') === 'admin-users' ? 'active' : '' ?>">
+                                        Users
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="<?= url('/admin/organizations') ?>" class="nav-link <?= ($currentPage ?? '') === 'admin-orgs' ? 'active' : '' ?>">
+                                        Organizations
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="<?= url('/admin/reports') ?>" class="nav-link <?= ($currentPage ?? '') === 'admin-reports' ? 'active' : '' ?>">
+                                        Reports
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="<?= url('/admin/system-health') ?>" class="nav-link <?= ($currentPage ?? '') === 'admin-health' ? 'active' : '' ?>">
+                                        System Health
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
+                            <li class="nav-item">
+                                <a href="<?= url('/courses') ?>" class="nav-link <?= ($currentPage ?? '') === 'courses' ? 'active' : '' ?>">
+                                    Courses
+                                </a>
+                            </li>
+
+                            <!-- User Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle">
+                                    <?= e(auth()->user()['first_name'] ?? 'User') ?>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a href="<?= url('/profile') ?>" class="dropdown-item">Profile</a></li>
+                                    <li><a href="<?= url('/settings') ?>" class="dropdown-item">Settings</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="POST" action="<?= url('/auth/logout') ?>" style="display: inline;">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        <?php else: ?>
+                            <!-- Guest Navigation -->
+                            <li class="nav-item">
+                                <a href="<?= url('/auth/login') ?>" class="nav-link <?= ($currentPage ?? '') === 'login' ? 'active' : '' ?>">
+                                    Login
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="<?= url('/auth/register') ?>" class="nav-link <?= ($currentPage ?? '') === 'register' ? 'active' : '' ?>">
+                                    Register
+                                </a>
+                            </li>
+                        <?php endif; ?>
                     </ul>
                 </nav>
             </div>

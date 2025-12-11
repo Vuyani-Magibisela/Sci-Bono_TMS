@@ -249,23 +249,178 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
 });
 
 // View progress
-function viewProgress(enrollmentId) {
+async function viewProgress(enrollmentId) {
     const modal = new bootstrap.Modal(document.getElementById('progressModal'));
     modal.show();
-    
-    // TODO: Fetch progress details via AJAX
+
+    // Show loading state
     document.getElementById('progressContent').innerHTML = `
-        <div class="alert alert-info">
-            Progress tracking details will be displayed here once the Progress API is implemented.
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading progress details...</p>
         </div>
     `;
+
+    try {
+        const response = await fetch(`/api/enrollments/${enrollmentId}/progress`);
+        const result = await response.json();
+
+        if (result.success) {
+            const data = result.data;
+
+            // Build progress details HTML
+            let html = `
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted mb-2">Overall Progress</h6>
+                                <h3 class="mb-0">${data.progress_percentage}%</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted mb-2">Time Spent</h6>
+                                <h3 class="mb-0">${data.total_time_hours}h</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted mb-2">Last Activity</h6>
+                                <p class="mb-0">${data.last_activity ? new Date(data.last_activity).toLocaleDateString() : 'Never'}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="mb-3">Module Progress</h6>
+                <div class="mb-4">
+            `;
+
+            if (data.module_progress && data.module_progress.length > 0) {
+                data.module_progress.forEach(module => {
+                    const percentage = module.total_lessons > 0
+                        ? Math.round((module.completed_lessons / module.total_lessons) * 100)
+                        : 0;
+
+                    html += `
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>${module.module_title}</span>
+                                <span class="text-muted">${module.completed_lessons}/${module.total_lessons} lessons</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: ${percentage}%"
+                                     aria-valuenow="${percentage}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<p class="text-muted">No progress recorded yet.</p>';
+            }
+
+            html += '</div>';
+
+            // Assessment scores
+            if (data.assessments && data.assessments.length > 0) {
+                html += '<h6 class="mb-3">Assessment Scores</h6><div class="table-responsive"><table class="table table-sm">';
+                html += '<thead><tr><th>Assessment</th><th>Score</th><th>Status</th><th>Submitted</th></tr></thead><tbody>';
+
+                data.assessments.forEach(assessment => {
+                    const statusBadge = assessment.status === 'graded' ? 'success' :
+                                       assessment.status === 'submitted' ? 'warning' : 'secondary';
+                    const scoreDisplay = assessment.score !== null
+                        ? `${assessment.score}/${assessment.max_score} (${assessment.percentage}%)`
+                        : '-';
+                    const submittedDate = assessment.submitted_at
+                        ? new Date(assessment.submitted_at).toLocaleDateString()
+                        : '-';
+
+                    html += `
+                        <tr>
+                            <td>${assessment.title}</td>
+                            <td>${scoreDisplay}</td>
+                            <td><span class="badge bg-${statusBadge}">${assessment.status || 'Not Started'}</span></td>
+                            <td>${submittedDate}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div>';
+            }
+
+            document.getElementById('progressContent').innerHTML = html;
+        } else {
+            throw new Error(result.message || 'Failed to load progress');
+        }
+    } catch (error) {
+        console.error('Error loading progress:', error);
+        document.getElementById('progressContent').innerHTML = `
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> Failed to load progress details: ${error.message}
+            </div>
+        `;
+    }
 }
 
 // Remove enrollment
-function removeEnrollment(enrollmentId, learnerName) {
-    if (confirm(`Remove ${learnerName} from this course?`)) {
-        // TODO: Implement removal via AJAX
-        console.log('Remove enrollment:', enrollmentId);
+async function removeEnrollment(enrollmentId, learnerName) {
+    if (!confirm(`Remove ${learnerName} from this course?\n\nThis will remove their enrollment and all associated progress data.`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/enrollments/${enrollmentId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            // Remove the row from the table
+            const row = document.querySelector(`button[onclick*="${enrollmentId}"]`).closest('tr');
+            if (row) {
+                row.style.transition = 'opacity 0.3s';
+                row.style.opacity = '0';
+                setTimeout(() => row.remove(), 300);
+            }
+
+            // Show success message
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible fade show';
+            alertDiv.innerHTML = `
+                <i class="bi bi-check-circle"></i> ${result.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.row'));
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+
+            // Reload page to update statistics (optional)
+            // location.reload();
+        } else {
+            throw new Error(result.message || 'Failed to remove enrollment');
+        }
+    } catch (error) {
+        console.error('Error removing enrollment:', error);
+        alert('Failed to remove enrollment: ' + error.message);
     }
 }
 </script>

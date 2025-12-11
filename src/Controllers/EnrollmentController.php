@@ -292,4 +292,135 @@ class EnrollmentController extends Controller
             'enrollment' => $enrollment
         ]);
     }
+
+    /**
+     * API: Get detailed progress for an enrollment
+     */
+    public function apiGetProgress(int $enrollmentId): void
+    {
+        $enrollment = $this->enrollmentRepository->findById($enrollmentId);
+
+        if (!$enrollment) {
+            api_not_found('Enrollment not found.');
+            return;
+        }
+
+        // Check permission - must be course owner, trainer, admin, or the enrolled user
+        $course = $this->courseRepository->findById($enrollment['course_id']);
+        $canView = $this->auth()->hasRole(['super_admin', 'admin', 'trainer']) ||
+                   (int)$course['created_by'] === $this->auth()->id() ||
+                   (int)$enrollment['user_id'] === $this->auth()->id();
+
+        if (!$canView) {
+            api_forbidden('You do not have permission to view this enrollment.');
+            return;
+        }
+
+        // Get detailed progress information
+        $db = $this->app()->getDatabase();
+        $progressRepo = new ProgressRepository($db);
+
+        $progress = $progressRepo->findByCourseAndUser(
+            $enrollment['course_id'],
+            $enrollment['user_id']
+        );
+
+        // Get course modules and lessons for completion statistics
+        $stmt = $db->prepare("
+            SELECT
+                m.id as module_id,
+                m.title as module_title,
+                COUNT(l.id) as total_lessons,
+                SUM(CASE WHEN p.completed = 1 THEN 1 ELSE 0 END) as completed_lessons
+            FROM modules m
+            LEFT JOIN lessons l ON l.module_id = m.id
+            LEFT JOIN progress p ON p.lesson_id = l.id AND p.user_id = ?
+            WHERE m.course_id = ?
+            GROUP BY m.id, m.title
+            ORDER BY m.order_index
+        ");
+        $stmt->execute([$enrollment['user_id'], $enrollment['course_id']]);
+        $moduleProgress = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        // Get assessment scores
+        $stmt = $db->prepare("
+            SELECT
+                a.id,
+                a.title,
+                s.score,
+                s.max_score,
+                s.percentage,
+                s.status,
+                s.submitted_at
+            FROM assessments a
+            LEFT JOIN assessment_submissions s ON s.assessment_id = a.id AND s.user_id = ?
+            WHERE a.course_id = ?
+            ORDER BY a.order_index
+        ");
+        $stmt->execute([$enrollment['user_id'], $enrollment['course_id']]);
+        $assessments = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        // Calculate time spent
+        $stmt = $db->prepare("
+            SELECT SUM(time_spent) as total_time
+            FROM progress
+            WHERE user_id = ? AND course_id = ?
+        ");
+        $stmt->execute([$enrollment['user_id'], $enrollment['course_id']]);
+        $timeData = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $totalTimeMinutes = (int)($timeData['total_time'] ?? 0);
+
+        // Get last activity
+        $stmt = $db->prepare("
+            SELECT MAX(last_accessed) as last_activity
+            FROM progress
+            WHERE user_id = ? AND course_id = ?
+        ");
+        $stmt->execute([$enrollment['user_id'], $enrollment['course_id']]);
+        $activityData = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        api_success([
+            'enrollment' => $enrollment,
+            'module_progress' => $moduleProgress,
+            'assessments' => $assessments,
+            'total_time_minutes' => $totalTimeMinutes,
+            'total_time_hours' => round($totalTimeMinutes / 60, 1),
+            'last_activity' => $activityData['last_activity'],
+            'progress_percentage' => (float)($enrollment['progress_percentage'] ?? 0)
+        ]);
+    }
+
+    /**
+     * API: Delete enrollment (unenroll user)
+     */
+    public function apiDeleteEnrollment(int $enrollmentId): void
+    {
+        $enrollment = $this->enrollmentRepository->findById($enrollmentId);
+
+        if (!$enrollment) {
+            api_not_found('Enrollment not found.');
+            return;
+        }
+
+        // Check permission - must be course owner, trainer, or admin
+        $course = $this->courseRepository->findById($enrollment['course_id']);
+        $canDelete = $this->auth()->hasRole(['super_admin', 'admin', 'trainer']) ||
+                     (int)$course['created_by'] === $this->auth()->id();
+
+        if (!$canDelete) {
+            api_forbidden('You do not have permission to remove this enrollment.');
+            return;
+        }
+
+        // Soft delete enrollment
+        $result = $this->enrollmentRepository->delete($enrollmentId);
+
+        if ($result) {
+            api_success([
+                'enrollment_id' => $enrollmentId
+            ], 'Enrollment removed successfully.');
+        } else {
+            api_error('Failed to remove enrollment.');
+        }
+    }
 }

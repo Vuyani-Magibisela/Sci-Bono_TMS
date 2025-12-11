@@ -249,6 +249,47 @@ class QuestionBankController extends Controller
     }
 
     /**
+     * Import questions from bank to assessment (AJAX)
+     */
+    public function importToAssessment(int $assessmentId): void
+    {
+        Auth::requireRole(['Super Admin', 'Admin', 'Trainer']);
+
+        $input = json_decode(file_get_contents('php://input'), true);
+        $questionIds = $input['question_ids'] ?? [];
+
+        if (empty($questionIds)) {
+            $this->jsonResponse([
+                'success' => false,
+                'message' => 'No questions selected'
+            ]);
+            return;
+        }
+
+        try {
+            $imported = 0;
+            foreach ($questionIds as $bankQuestionId) {
+                // Clone question from bank to assessment
+                $result = $this->bankRepo->cloneToAssessment($bankQuestionId, $assessmentId);
+                if ($result) {
+                    $imported++;
+                }
+            }
+
+            $this->jsonResponse([
+                'success' => true,
+                'message' => "Successfully imported {$imported} question(s)",
+                'imported_count' => $imported
+            ]);
+        } catch (\Exception $e) {
+            $this->jsonResponse([
+                'success' => false,
+                'message' => 'Failed to import questions: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
      * Send JSON response
      */
     private function jsonResponse(array $data): void

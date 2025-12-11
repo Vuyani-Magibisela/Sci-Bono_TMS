@@ -52,6 +52,41 @@ class AssessmentBuilder {
         document.getElementById('importSelectedBtn')?.addEventListener('click', () => {
             this.importFromBank();
         });
+
+        // Bank modal filters
+        document.getElementById('applyBankFilters')?.addEventListener('click', () => {
+            this.loadBankQuestions();
+        });
+
+        document.getElementById('clearBankFilters')?.addEventListener('click', () => {
+            document.getElementById('bankFilterType').value = '';
+            document.getElementById('bankFilterCategory').value = '';
+            document.getElementById('bankFilterDifficulty').value = '';
+            document.getElementById('bankFilterSearch').value = '';
+            this.loadBankQuestions();
+        });
+
+        document.getElementById('selectAllBank')?.addEventListener('click', () => {
+            document.querySelectorAll('.bank-question-checkbox').forEach(cb => {
+                cb.checked = true;
+            });
+            this.updateSelectedCount();
+        });
+
+        document.getElementById('deselectAllBank')?.addEventListener('click', () => {
+            document.querySelectorAll('.bank-question-checkbox').forEach(cb => {
+                cb.checked = false;
+            });
+            this.updateSelectedCount();
+        });
+
+        // Load bank questions when modal opens
+        const importModal = document.getElementById('importBankModal');
+        if (importModal) {
+            importModal.addEventListener('shown.bs.modal', () => {
+                this.loadBankQuestions();
+            });
+        }
     }
 
     initializeSortable() {
@@ -420,13 +455,280 @@ class AssessmentBuilder {
     }
 
     async loadQuestion(questionId) {
-        // TODO: Implement question loading for editing
-        alert('Edit functionality coming soon. For now, you can delete and recreate questions.');
+        try {
+            const response = await fetch(`/questions/${questionId}/edit`);
+            const result = await response.json();
+
+            if (result.success) {
+                const question = result.question;
+                this.showQuestionEditor(questionId, question.type);
+                this.populateQuestionForm(question);
+            } else {
+                alert('Failed to load question: ' + (result.message || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Load question error:', error);
+            alert('Failed to load question');
+        }
+    }
+
+    populateQuestionForm(question) {
+        // Populate basic fields
+        const form = document.getElementById('questionForm');
+        if (!form) return;
+
+        form.querySelector('[name="question_text"]').value = question.question_text || '';
+        form.querySelector('[name="points"]').value = question.points || 1;
+        if (form.querySelector('[name="explanation"]')) {
+            form.querySelector('[name="explanation"]').value = question.explanation || '';
+        }
+
+        // Parse settings
+        let settings = {};
+        try {
+            settings = question.settings ? JSON.parse(question.settings) : {};
+        } catch (e) {
+            settings = {};
+        }
+
+        // Populate type-specific fields
+        switch (question.type) {
+            case 'multiple_choice':
+            case 'multiple_select':
+                this.populateOptionsFields(question.options, question.type);
+                break;
+
+            case 'true_false':
+                if (form.querySelector('[name="correct_answer"]')) {
+                    form.querySelector('[name="correct_answer"]').value = settings.correct_answer || 'true';
+                }
+                break;
+
+            case 'short_answer':
+                if (form.querySelector('[name="accepted_answers"]')) {
+                    form.querySelector('[name="accepted_answers"]').value =
+                        (settings.accepted_answers || []).join(', ');
+                }
+                if (form.querySelector('[name="case_sensitive"]')) {
+                    form.querySelector('[name="case_sensitive"]').checked = settings.case_sensitive || false;
+                }
+                break;
+
+            case 'essay':
+                if (form.querySelector('[name="min_words"]')) {
+                    form.querySelector('[name="min_words"]').value = settings.min_words || 0;
+                }
+                if (form.querySelector('[name="max_words"]')) {
+                    form.querySelector('[name="max_words"]').value = settings.max_words || 0;
+                }
+                break;
+
+            case 'file_upload':
+                if (form.querySelector('[name="allowed_types"]')) {
+                    form.querySelector('[name="allowed_types"]').value =
+                        (settings.allowed_types || ['pdf', 'doc', 'docx']).join(', ');
+                }
+                if (form.querySelector('[name="max_size"]')) {
+                    form.querySelector('[name="max_size"]').value = settings.max_size || 10;
+                }
+                break;
+
+            case 'matching':
+                this.populateMatchingFields(question.options);
+                break;
+
+            case 'fill_blank':
+                this.populateBlanksFields(settings.blanks || []);
+                break;
+        }
+    }
+
+    populateOptionsFields(options, type) {
+        const container = document.getElementById('optionsContainer');
+        if (!container) return;
+
+        // Clear existing options
+        container.innerHTML = '';
+
+        options.forEach((option, index) => {
+            this.addOption(option.option_text, option.is_correct, index);
+        });
+    }
+
+    populateMatchingFields(options) {
+        const leftContainer = document.getElementById('leftItemsContainer');
+        const rightContainer = document.getElementById('rightItemsContainer');
+        if (!leftContainer || !rightContainer) return;
+
+        leftContainer.innerHTML = '';
+        rightContainer.innerHTML = '';
+
+        const leftItems = options.filter(opt => opt.match_pair === 'left');
+        const rightItems = options.filter(opt => opt.match_pair === 'right');
+
+        leftItems.forEach(item => {
+            this.addMatchingItem('left', item.option_text);
+        });
+
+        rightItems.forEach(item => {
+            this.addMatchingItem('right', item.option_text);
+        });
+    }
+
+    populateBlanksFields(blanks) {
+        const container = document.getElementById('blanksContainer');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        blanks.forEach(blank => {
+            this.addBlank(blank.accepted_answers.join(', '), blank.case_sensitive);
+        });
     }
 
     async importFromBank() {
-        // TODO: Implement import from question bank
-        alert('Import from question bank functionality coming soon.');
+        // Get selected question IDs
+        const selectedCheckboxes = document.querySelectorAll('.bank-question-checkbox:checked');
+        const questionIds = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+
+        if (questionIds.length === 0) {
+            alert('Please select at least one question to import');
+            return;
+        }
+
+        if (!confirm(`Import ${questionIds.length} question(s) to this assessment?`)) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/assessments/${this.assessmentId}/import-from-bank`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    question_ids: questionIds
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Error: ' + (result.message || 'Failed to import questions'));
+            }
+        } catch (error) {
+            console.error('Import error:', error);
+            alert('Failed to import questions');
+        }
+    }
+
+    async loadBankQuestions() {
+        // Load questions from bank for import modal
+        try {
+            const filterType = document.getElementById('bankFilterType')?.value || '';
+            const filterCategory = document.getElementById('bankFilterCategory')?.value || '';
+            const filterDifficulty = document.getElementById('bankFilterDifficulty')?.value || '';
+            const filterSearch = document.getElementById('bankFilterSearch')?.value || '';
+
+            const params = new URLSearchParams();
+            if (filterType) params.append('type', filterType);
+            if (filterCategory) params.append('category', filterCategory);
+            if (filterDifficulty) params.append('difficulty', filterDifficulty);
+            if (filterSearch) params.append('search', filterSearch);
+
+            const response = await fetch(`/courses/${this.courseId}/question-bank/api?${params}`);
+            const result = await response.json();
+
+            if (result.success) {
+                this.renderBankQuestions(result.data);
+            } else {
+                document.getElementById('bankQuestionsList').innerHTML =
+                    '<div class="alert alert-warning">Failed to load questions from bank</div>';
+            }
+        } catch (error) {
+            console.error('Load bank questions error:', error);
+            document.getElementById('bankQuestionsList').innerHTML =
+                '<div class="alert alert-danger">Error loading questions</div>';
+        }
+    }
+
+    renderBankQuestions(questions) {
+        const container = document.getElementById('bankQuestionsList');
+        const countEl = document.getElementById('bankQuestionCount');
+
+        if (!questions || questions.length === 0) {
+            container.innerHTML = '<div class="text-center py-5 text-muted">No questions found in bank</div>';
+            countEl.textContent = '0 questions found';
+            return;
+        }
+
+        countEl.textContent = `${questions.length} question(s) found`;
+
+        let html = '';
+        questions.forEach(question => {
+            const typeLabel = this.getTypeLabel(question.type);
+            const excerpt = question.question_text.substring(0, 100) + (question.question_text.length > 100 ? '...' : '');
+
+            html += `
+                <div class="bank-question-item" data-question-id="${question.id}">
+                    <div class="d-flex align-items-start">
+                        <div class="form-check me-3">
+                            <input class="form-check-input bank-question-checkbox" type="checkbox" value="${question.id}" id="bankQ${question.id}">
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <label class="form-check-label fw-bold" for="bankQ${question.id}" style="cursor: pointer;">
+                                    ${excerpt}
+                                </label>
+                                <span class="badge bg-secondary question-type-badge">${typeLabel}</span>
+                            </div>
+                            <div class="question-meta">
+                                <span class="me-3"><i class="bi bi-star"></i> ${question.points} pts</span>
+                                ${question.category ? `<span class="me-3"><i class="bi bi-tag"></i> ${question.category}</span>` : ''}
+                                ${question.difficulty ? `<span class="me-3"><i class="bi bi-speedometer"></i> ${question.difficulty}</span>` : ''}
+                                <span class="me-3"><i class="bi bi-clock-history"></i> Used ${question.times_used || 0} times</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+
+        // Update selected count when checkboxes change
+        container.querySelectorAll('.bank-question-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                this.updateSelectedCount();
+            });
+        });
+
+        // Click on item to toggle checkbox
+        container.querySelectorAll('.bank-question-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = item.querySelector('.bank-question-checkbox');
+                    checkbox.checked = !checkbox.checked;
+                    item.classList.toggle('selected', checkbox.checked);
+                    this.updateSelectedCount();
+                }
+            });
+        });
+    }
+
+    updateSelectedCount() {
+        const selectedCheckboxes = document.querySelectorAll('.bank-question-checkbox:checked');
+        const count = selectedCheckboxes.length;
+        document.getElementById('selectedCount').textContent = `${count} question(s) selected`;
+
+        // Toggle selected class on items
+        document.querySelectorAll('.bank-question-item').forEach(item => {
+            const checkbox = item.querySelector('.bank-question-checkbox');
+            item.classList.toggle('selected', checkbox.checked);
+        });
     }
 }
 

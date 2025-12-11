@@ -6,6 +6,7 @@ use App\Repositories\UserRepository;
 use App\Core\Auth;
 use App\Core\Session;
 use App\Core\Request;
+use App\Services\EmailService;
 
 /**
  * Authentication Service
@@ -19,6 +20,7 @@ class AuthService
     private Session $session;
     private Auth $auth;
     private Request $request;
+    private EmailService $emailService;
 
     public function __construct(
         UserRepository $userRepository,
@@ -28,6 +30,7 @@ class AuthService
     ) {
         $this->userRepository = $userRepository;
         $this->session = $session;
+        $this->emailService = new EmailService();
         $this->auth = $auth;
         $this->request = $request;
     }
@@ -186,21 +189,23 @@ class AuthService
         // Save token to database
         $this->userRepository->setPasswordResetToken($user['id'], $token, $expiresAt);
 
-        // Generate reset URL
-        $resetUrl = url("/auth/reset-password?token=" . $token);
+        // Send password reset email
+        $emailResult = $this->emailService->sendPasswordReset(
+            $user['email'],
+            $token,
+            $user['first_name'] . ' ' . $user['last_name']
+        );
 
-        // Log the reset URL (instead of sending email)
+        // Log the reset request
         log_message(
-            "Password reset requested for {$user['email']}. Reset URL: {$resetUrl}",
+            "Password reset requested for {$user['email']}. Email sent: " . ($emailResult['success'] ? 'Yes' : 'No'),
             'info'
         );
 
-        // TODO: Send email with reset link (integrate PHPMailer in future sprint)
-
+        // Even if email fails, we return success to prevent email enumeration
         return [
             'success' => true,
-            'message' => 'If an account exists with this email, you will receive password reset instructions.',
-            'reset_url' => $resetUrl // For testing only
+            'message' => 'If an account exists with this email, you will receive password reset instructions.'
         ];
     }
 
