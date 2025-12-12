@@ -312,6 +312,176 @@ class EmailService
     }
 
     /**
+     * Send session reminder with iCal attachment
+     *
+     * @param string $email Recipient email
+     * @param string $name Recipient name
+     * @param array $sessionData Session details
+     * @param string $reminderLabel Time label (e.g., "24 hours", "1 hour")
+     * @param string $icalContent iCalendar file content
+     * @return array ['success' => bool, 'message' => string]
+     */
+    public function sendSessionReminder(
+        string $email,
+        string $name,
+        array $sessionData,
+        string $reminderLabel,
+        string $icalContent
+    ): array {
+        if (!$this->enabled) {
+            return [
+                'success' => false,
+                'message' => 'Email system is disabled'
+            ];
+        }
+
+        try {
+            $this->mailer->clearAddresses();
+            $this->mailer->clearAttachments();
+            $this->mailer->addAddress($email, $name);
+
+            $this->mailer->isHTML(true);
+            $this->mailer->Subject = "Reminder: {$sessionData['title']} in {$reminderLabel}";
+
+            // Add iCal attachment
+            $this->mailer->addStringAttachment(
+                $icalContent,
+                'session.ics',
+                'base64',
+                'text/calendar'
+            );
+
+            $body = $this->loadTemplate('session_reminder', [
+                'name' => $name,
+                'session' => $sessionData,
+                'reminder_label' => $reminderLabel
+            ]);
+
+            $this->mailer->Body = $body;
+            $this->mailer->AltBody = strip_tags($body);
+
+            $this->mailer->send();
+
+            return [
+                'success' => true,
+                'message' => 'Session reminder sent successfully'
+            ];
+        } catch (Exception $e) {
+            error_log("Failed to send session reminder: " . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Failed to send email: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Send session cancellation notification
+     *
+     * @param string $email Recipient email
+     * @param string $name Recipient name
+     * @param array $sessionData Session details
+     * @param string $reason Cancellation reason
+     * @return array ['success' => bool, 'message' => string]
+     */
+    public function sendSessionCancellation(
+        string $email,
+        string $name,
+        array $sessionData,
+        string $reason
+    ): array {
+        if (!$this->enabled) {
+            return [
+                'success' => false,
+                'message' => 'Email system is disabled'
+            ];
+        }
+
+        try {
+            $this->mailer->clearAddresses();
+            $this->mailer->addAddress($email, $name);
+
+            $this->mailer->isHTML(true);
+            $this->mailer->Subject = "Session Cancelled: {$sessionData['title']}";
+
+            $body = $this->loadTemplate('session_cancelled', [
+                'name' => $name,
+                'session' => $sessionData,
+                'reason' => $reason
+            ]);
+
+            $this->mailer->Body = $body;
+            $this->mailer->AltBody = strip_tags($body);
+
+            $this->mailer->send();
+
+            return [
+                'success' => true,
+                'message' => 'Cancellation notification sent successfully'
+            ];
+        } catch (Exception $e) {
+            error_log("Failed to send cancellation notification: " . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Failed to send email: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Send session update notification
+     *
+     * @param string $email Recipient email
+     * @param string $name Recipient name
+     * @param array $sessionData Updated session details
+     * @param string $changes Description of changes
+     * @return array ['success' => bool, 'message' => string]
+     */
+    public function sendSessionUpdate(
+        string $email,
+        string $name,
+        array $sessionData,
+        string $changes
+    ): array {
+        if (!$this->enabled) {
+            return [
+                'success' => false,
+                'message' => 'Email system is disabled'
+            ];
+        }
+
+        try {
+            $this->mailer->clearAddresses();
+            $this->mailer->addAddress($email, $name);
+
+            $this->mailer->isHTML(true);
+            $this->mailer->Subject = "Session Updated: {$sessionData['title']}";
+
+            $body = $this->loadTemplate('session_updated', [
+                'name' => $name,
+                'session' => $sessionData,
+                'changes' => $changes
+            ]);
+
+            $this->mailer->Body = $body;
+            $this->mailer->AltBody = strip_tags($body);
+
+            $this->mailer->send();
+
+            return [
+                'success' => true,
+                'message' => 'Update notification sent successfully'
+            ];
+        } catch (Exception $e) {
+            error_log("Failed to send update notification: " . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Failed to send email: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
      * Send generic email
      *
      * @param string $to Recipient email

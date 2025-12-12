@@ -99,6 +99,20 @@ return [
             '/api/enrollments/check/{id}' => 'EnrollmentController@apiCheckEnrollment',
             '/api/enrollments/{id}/progress' => 'EnrollmentController@apiGetProgress',
 
+            // Sessions (Sprint 7)
+            '/sessions' => 'SessionController@index',
+            '/sessions/calendar' => 'SessionController@calendar',
+            '/sessions/create/{id}' => 'SessionController@createForm',
+            '/sessions/{id}/edit' => 'SessionController@editForm',
+            '/sessions/{id}/attendance' => 'SessionController@attendance',
+            '/sessions/{id}/roster' => 'SessionController@viewRoster',
+            '/sessions/{id}/ical' => 'SessionController@downloadIcal',
+            '/sessions/{id}' => 'SessionController@show',
+
+            // Session API
+            '/api/sessions/calendar' => 'SessionController@apiCalendarEvents',
+            '/api/sessions/{id}' => 'SessionController@apiShow',
+
             // Progress Tracking
             '/progress/report/{id}' => 'ProgressController@viewReport',
             '/api/progress/{id}' => 'ProgressController@apiGetProgress',
@@ -182,6 +196,14 @@ return [
             // Enrollment API
             '/api/enrollments/enroll' => 'EnrollmentController@apiEnroll',
             '/api/enrollments/{id}/delete' => 'EnrollmentController@apiDeleteEnrollment',
+
+            // Sessions (Sprint 7)
+            '/sessions' => 'SessionController@store',
+            '/sessions/{id}/update' => 'SessionController@update',
+            '/sessions/{id}/cancel' => 'SessionController@cancel',
+            '/sessions/{id}/delete' => 'SessionController@delete',
+            '/sessions/{id}/attendance/save' => 'SessionController@saveAttendance',
+            '/sessions/{id}/attendance/mark-all-present' => 'SessionController@markAllPresent',
 
             // Progress Tracking API
             '/api/progress/mark-complete' => 'ProgressController@apiMarkComplete',
