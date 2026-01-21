@@ -15,296 +15,215 @@ function formatBytes($bytes, $precision = 2) {
 }
 ?>
 
-<div class="container-fluid py-4">
+<div class="ds-container" style="padding-top: var(--space-8); padding-bottom: var(--space-8);">
     <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8);">
         <div>
-            <h1 class="h3 mb-0">System Health Monitoring</h1>
-            <p class="text-muted mb-0">Real-time system status and diagnostics</p>
+            <h1 class="ds-section-title">System Health Monitoring</h1>
+            <p class="ds-section-desc">Real-time system status and diagnostics</p>
         </div>
         <div>
-            <button class="btn btn-outline-primary" onclick="refreshData()">
-                <i class="bi bi-arrow-clockwise"></i> Refresh
+            <button class="btn btn-primary" onclick="refreshData()">
+                🔄 Refresh
             </button>
         </div>
     </div>
 
     <!-- Status Cards Row -->
-    <div class="row g-4 mb-4">
+    <div class="ds-stat-grid" style="margin-bottom: var(--space-8);">
         <!-- Database Status -->
-        <div class="col-md-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6 class="text-muted mb-2">Database</h6>
-                            <?php if ($database['connected']): ?>
-                                <h4 class="mb-0 text-success">Connected</h4>
-                                <small class="text-muted"><?= htmlspecialchars($database['database']) ?></small>
-                            <?php else: ?>
-                                <h4 class="mb-0 text-danger">Disconnected</h4>
-                                <small class="text-danger">Connection failed</small>
-                            <?php endif; ?>
-                        </div>
-                        <i class="bi bi-database <?= $database['connected'] ? 'text-success' : 'text-danger' ?>" style="font-size: 2rem;"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-label">Database</div>
+            <?php if ($database['connected']): ?>
+                <div class="stat-value" style="color: var(--secondary-green);">Connected</div>
+                <small class="card-desc"><?= htmlspecialchars($database['database']) ?></small>
+            <?php else: ?>
+                <div class="stat-value" style="color: var(--secondary-red);">Disconnected</div>
+                <small class="card-desc" style="color: var(--secondary-red);">Connection failed</small>
+            <?php endif; ?>
         </div>
 
         <!-- Disk Space -->
-        <div class="col-md-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6 class="text-muted mb-2">Disk Space</h6>
-                            <h4 class="mb-0 <?= $disk_space['percent_used'] > 90 ? 'text-danger' : ($disk_space['percent_used'] > 70 ? 'text-warning' : 'text-success') ?>">
-                                <?= $disk_space['percent_used'] ?>%
-                            </h4>
-                            <small class="text-muted"><?= formatBytes($disk_space['free']) ?> free</small>
-                        </div>
-                        <i class="bi bi-hdd <?= $disk_space['percent_used'] > 90 ? 'text-danger' : 'text-primary' ?>" style="font-size: 2rem;"></i>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <div class="stat-label">Disk Space</div>
+            <div class="stat-value <?= $disk_space['percent_used'] > 90 ? 'text-danger' : ($disk_space['percent_used'] > 70 ? 'text-warning' : 'text-success') ?>" style="color: <?= $disk_space['percent_used'] > 90 ? 'var(--secondary-red)' : ($disk_space['percent_used'] > 70 ? 'var(--secondary-warm)' : 'var(--secondary-green)') ?>;">
+                <?= $disk_space['percent_used'] ?>%
             </div>
+            <small class="card-desc"><?= formatBytes($disk_space['free']) ?> free</small>
         </div>
 
         <!-- PHP Version -->
-        <div class="col-md-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6 class="text-muted mb-2">PHP Version</h6>
-                            <h4 class="mb-0"><?= htmlspecialchars($system['php_version']) ?></h4>
-                            <small class="text-muted"><?= htmlspecialchars($system['server_os']) ?></small>
-                        </div>
-                        <i class="bi bi-code-square text-primary" style="font-size: 2rem;"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-label">PHP Version</div>
+            <div class="stat-value"><?= htmlspecialchars($system['php_version']) ?></div>
+            <small class="card-desc"><?= htmlspecialchars($system['server_os']) ?></small>
         </div>
 
         <!-- Memory Limit -->
-        <div class="col-md-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6 class="text-muted mb-2">Memory Limit</h6>
-                            <h4 class="mb-0"><?= htmlspecialchars($system['memory_limit']) ?></h4>
-                            <small class="text-muted">Max: <?= htmlspecialchars($system['upload_max_filesize']) ?> upload</small>
-                        </div>
-                        <i class="bi bi-memory text-primary" style="font-size: 2rem;"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-label">Memory Limit</div>
+            <div class="stat-value"><?= htmlspecialchars($system['memory_limit']) ?></div>
+            <small class="card-desc">Max: <?= htmlspecialchars($system['upload_max_filesize']) ?> upload</small>
         </div>
     </div>
 
     <!-- Statistics Row -->
-    <div class="row g-4 mb-4">
+    <div class="ds-stat-grid" style="margin-bottom: var(--space-8);">
         <!-- Users -->
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body text-center">
-                    <i class="bi bi-people text-primary" style="font-size: 3rem;"></i>
-                    <h3 class="mt-3 mb-1"><?= $statistics['users']['total'] ?></h3>
-                    <p class="text-muted mb-2">Total Users</p>
-                    <div class="d-flex justify-content-center gap-3 small">
-                        <span class="text-success">
-                            <i class="bi bi-check-circle"></i> <?= $statistics['users']['active'] ?> active
-                        </span>
-                        <span class="text-danger">
-                            <i class="bi bi-x-circle"></i> <?= $statistics['users']['inactive'] ?> inactive
-                        </span>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <h3 class="stat-value"><?= $statistics['users']['total'] ?></h3>
+            <p class="stat-label">Total Users</p>
+            <div style="display: flex; justify-content: center; gap: var(--space-4); font-size: var(--text-sm);">
+                <span style="color: var(--secondary-green);">
+                    ✅ <?= $statistics['users']['active'] ?> active
+                </span>
+                <span style="color: var(--secondary-red);">
+                    ❌ <?= $statistics['users']['inactive'] ?> inactive
+                </span>
             </div>
         </div>
 
         <!-- Courses -->
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body text-center">
-                    <i class="bi bi-book text-success" style="font-size: 3rem;"></i>
-                    <h3 class="mt-3 mb-1"><?= $statistics['courses']['total'] ?></h3>
-                    <p class="text-muted mb-2">Total Courses</p>
-                    <div class="d-flex justify-content-center gap-3 small">
-                        <span class="text-success">
-                            <i class="bi bi-eye"></i> <?= $statistics['courses']['published'] ?> published
-                        </span>
-                        <span class="text-warning">
-                            <i class="bi bi-eye-slash"></i> <?= $statistics['courses']['draft'] ?> draft
-                        </span>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <h3 class="stat-value"><?= $statistics['courses']['total'] ?></h3>
+            <p class="stat-label">Total Courses</p>
+            <div style="display: flex; justify-content: center; gap: var(--space-4); font-size: var(--text-sm);">
+                <span style="color: var(--secondary-green);">
+                    👁️ <?= $statistics['courses']['published'] ?> published
+                </span>
+                <span style="color: var(--secondary-warm);">
+                    👁️‍🗨️ <?= $statistics['courses']['draft'] ?> draft
+                </span>
             </div>
         </div>
 
         <!-- Enrollments -->
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body text-center">
-                    <i class="bi bi-person-check text-info" style="font-size: 3rem;"></i>
-                    <h3 class="mt-3 mb-1"><?= $statistics['enrollments']['total'] ?></h3>
-                    <p class="text-muted mb-2">Total Enrollments</p>
-                    <div class="d-flex justify-content-center gap-3 small">
-                        <span class="text-info">
-                            <i class="bi bi-hourglass-split"></i> <?= $statistics['enrollments']['in_progress'] ?> active
-                        </span>
-                        <span class="text-success">
-                            <i class="bi bi-check-circle"></i> <?= $statistics['enrollments']['completed'] ?> done
-                        </span>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <h3 class="stat-value"><?= $statistics['enrollments']['total'] ?></h3>
+            <p class="stat-label">Total Enrollments</p>
+            <div style="display: flex; justify-content: center; gap: var(--space-4); font-size: var(--text-sm);">
+                <span style="color: var(--primary-blue);">
+                    ⌛ <?= $statistics['enrollments']['in_progress'] ?> active
+                </span>
+                <span style="color: var(--secondary-green);">
+                    ✔️ <?= $statistics['enrollments']['completed'] ?> done
+                </span>
             </div>
         </div>
 
         <!-- Assessments -->
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body text-center">
-                    <i class="bi bi-clipboard-check text-warning" style="font-size: 3rem;"></i>
-                    <h3 class="mt-3 mb-1"><?= $statistics['assessments']['total'] ?></h3>
-                    <p class="text-muted mb-2">Total Assessments</p>
-                    <div class="d-flex justify-content-center gap-3 small">
-                        <span class="text-muted">
-                            Active across all courses
-                        </span>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <h3 class="stat-value"><?= $statistics['assessments']['total'] ?></h3>
+            <p class="stat-label">Total Assessments</p>
+            <div style="display: flex; justify-content: center; gap: var(--space-4); font-size: var(--text-sm);">
+                <span class="card-desc">
+                    Active across all courses
+                </span>
             </div>
         </div>
     </div>
 
     <!-- Recent Activity -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-activity"></i> Recent Activity (24h)
-                    </h5>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-bottom: var(--space-8);">
+        <div class="card card-content">
+            <h5 class="card-title" style="margin-bottom: var(--space-4);">
+                📈 Recent Activity (24h)
+            </h5>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--neutral-200);">
+                <div>
+                    <h6 class="card-title" style="margin-bottom: var(--space-1);">New Users</h6>
+                    <small class="card-desc">Registered in last 24 hours</small>
                 </div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
-                        <div>
-                            <h6 class="mb-0">New Users</h6>
-                            <small class="text-muted">Registered in last 24 hours</small>
-                        </div>
-                        <h3 class="mb-0 text-primary"><?= $statistics['recent_users'] ?></h3>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="mb-0">New Enrollments</h6>
-                            <small class="text-muted">Created in last 24 hours</small>
-                        </div>
-                        <h3 class="mb-0 text-success"><?= $statistics['recent_enrollments'] ?></h3>
-                    </div>
+                <h3 class="stat-value"><?= $statistics['recent_users'] ?></h3>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-3);">
+                <div>
+                    <h6 class="card-title" style="margin-bottom: var(--space-1);">New Enrollments</h6>
+                    <small class="card-desc">Created in last 24 hours</small>
                 </div>
+                <h3 class="stat-value" style="color: var(--secondary-green);"><?= $statistics['recent_enrollments'] ?></h3>
             </div>
         </div>
 
         <!-- System Information -->
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-info-circle"></i> System Information
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row mb-0 small">
-                        <dt class="col-sm-5">Server Software:</dt>
-                        <dd class="col-sm-7"><?= htmlspecialchars($system['server_software']) ?></dd>
+        <div class="card card-content">
+            <h5 class="card-title" style="margin-bottom: var(--space-4);">
+                ℹ️ System Information
+            </h5>
+            <dl class="card-desc" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);">
+                <dt>Server Software:</dt>
+                <dd><?= htmlspecialchars($system['server_software']) ?></dd>
 
-                        <dt class="col-sm-5">Server Time:</dt>
-                        <dd class="col-sm-7"><?= htmlspecialchars($system['server_time']) ?></dd>
+                <dt>Server Time:</dt>
+                <dd><?= htmlspecialchars($system['server_time']) ?></dd>
 
-                        <dt class="col-sm-5">Timezone:</dt>
-                        <dd class="col-sm-7"><?= htmlspecialchars($system['timezone']) ?></dd>
+                <dt>Timezone:</dt>
+                <dd><?= htmlspecialchars($system['timezone']) ?></dd>
 
-                        <dt class="col-sm-5">Max Execution Time:</dt>
-                        <dd class="col-sm-7"><?= htmlspecialchars($system['max_execution_time']) ?>s</dd>
+                <dt>Max Execution Time:</dt>
+                <dd><?= htmlspecialchars($system['max_execution_time']) ?>s</dd>
 
-                        <dt class="col-sm-5">POST Max Size:</dt>
-                        <dd class="col-sm-7"><?= htmlspecialchars($system['post_max_size']) ?></dd>
-                    </dl>
-                </div>
-            </div>
+                <dt>POST Max Size:</dt>
+                <dd><?= htmlspecialchars($system['post_max_size']) ?></dd>
+            </dl>
         </div>
     </div>
 
     <!-- Database & PHP Extensions -->
-    <div class="row g-4">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8);">
         <!-- Database Details -->
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-database"></i> Database Details
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <?php if ($database['connected']): ?>
-                        <dl class="row mb-0">
-                            <dt class="col-sm-5">Database Name:</dt>
-                            <dd class="col-sm-7"><code><?= htmlspecialchars($database['database']) ?></code></dd>
+        <div class="card card-content">
+            <h5 class="card-title" style="margin-bottom: var(--space-4);">
+                🗃️ Database Details
+            </h5>
+            <?php if ($database['connected']): ?>
+                <dl class="card-desc" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);">
+                    <dt>Database Name:</dt>
+                    <dd><code><?= htmlspecialchars($database['database']) ?></code></dd>
 
-                            <dt class="col-sm-5">Tables:</dt>
-                            <dd class="col-sm-7"><?= $database['tables_count'] ?></dd>
+                    <dt>Tables:</dt>
+                    <dd><?= $database['tables_count'] ?></dd>
 
-                            <dt class="col-sm-5">Total Size:</dt>
-                            <dd class="col-sm-7"><?= formatBytes($database['total_size']) ?></dd>
+                    <dt>Total Size:</dt>
+                    <dd><?= formatBytes($database['total_size']) ?></dd>
 
-                            <dt class="col-sm-5">Status:</dt>
-                            <dd class="col-sm-7">
-                                <span class="badge bg-success">Connected</span>
-                            </dd>
-                        </dl>
-                    <?php else: ?>
-                        <div class="alert alert-danger mb-0">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            Database connection failed
-                            <?php if (isset($database['error'])): ?>
-                                <br><small><?= htmlspecialchars($database['error']) ?></small>
-                            <?php endif; ?>
-                        </div>
+                    <dt>Status:</dt>
+                    <dd>
+                        <span class="badge badge-success">Connected</span>
+                    </dd>
+                </dl>
+            <?php else: ?>
+                <div class="card card-content" style="background-color: var(--secondary-red); color: var(--white);">
+                    ⚠️ Database connection failed
+                    <?php if (isset($database['error'])): ?>
+                        <br><small><?= htmlspecialchars($database['error']) ?></small>
                     <?php endif; ?>
                 </div>
-            </div>
+            <?php endif; ?>
         </div>
 
         <!-- PHP Extensions -->
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-puzzle"></i> PHP Extensions
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <p class="text-muted small mb-3">
-                        <?= $php_info['all_extensions_count'] ?> extensions loaded. Showing required extensions:
-                    </p>
-                    <div class="row g-2">
-                        <?php foreach ($php_info['extensions'] as $ext => $loaded): ?>
-                            <div class="col-6">
-                                <?php if ($loaded): ?>
-                                    <span class="badge bg-success w-100">
-                                        <i class="bi bi-check-circle"></i> <?= htmlspecialchars($ext) ?>
-                                    </span>
-                                <?php else: ?>
-                                    <span class="badge bg-danger w-100">
-                                        <i class="bi bi-x-circle"></i> <?= htmlspecialchars($ext) ?>
-                                    </span>
-                                <?php endif; ?>
-                            </div>
-                        <?php endforeach; ?>
+        <div class="card card-content">
+            <h5 class="card-title" style="margin-bottom: var(--space-4);">
+                🧩 PHP Extensions
+            </h5>
+            <p class="card-desc" style="margin-bottom: var(--space-4);">
+                <?= $php_info['all_extensions_count'] ?> extensions loaded. Showing required extensions:
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);">
+                <?php foreach ($php_info['extensions'] as $ext => $loaded): ?>
+                    <div>
+                        <?php if ($loaded): ?>
+                            <span class="badge badge-success" style="width: 100%;">
+                                ✅ <?= htmlspecialchars($ext) ?>
+                            </span>
+                        <?php else: ?>
+                            <span class="badge badge-error" style="width: 100%;">
+                                ❌ <?= htmlspecialchars($ext) ?>
+                            </span>
+                        <?php endif; ?>
                     </div>
-                </div>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>

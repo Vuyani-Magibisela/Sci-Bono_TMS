@@ -52,6 +52,20 @@ class Session
         session_start();
         self::$started = true;
 
+        // Check for session expiration due to inactivity
+        if ($this->has('user_id') && $this->has('_last_activity')) {
+            $lifetime = $this->config['lifetime'] ?? ini_get('session.gc_maxlifetime');
+            if (time() - $this->get('_last_activity') > $lifetime) {
+                $this->invalidate();
+                $this->error('Your session has expired due to inactivity. Please login again.');
+                // Important: Return here to prevent further processing on the expired session
+                return;
+            }
+        }
+
+        // Update last activity timestamp
+        $this->set('_last_activity', time());
+
         // Handle flash messages (mark for deletion on next request)
         $this->ageFlashData();
 
@@ -307,6 +321,20 @@ class Session
             session_destroy();
             self::$started = false;
         }
+    }
+
+    /**
+     * Invalidate the current session by logging the user out and clearing sensitive data.
+     * Keeps the session active for flash messages.
+     *
+     * @return void
+     */
+    public function invalidate(): void
+    {
+        $this->remove('user_id');
+        $this->remove('_last_activity');
+        $this->remove('_last_regeneration');
+        $this->regenerate();
     }
 
     /**

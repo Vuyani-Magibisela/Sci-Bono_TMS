@@ -5,295 +5,236 @@
 $layout = 'layouts/main';
 ?>
 
-<div class="container-fluid py-4">
+<div class="ds-container" style="padding-top: var(--space-8); padding-bottom: var(--space-8);">
     <!-- Page Header -->
-    <div class="mb-4">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/admin/organizations">Organizations</a></li>
-                <li class="breadcrumb-item active"><?= htmlspecialchars($organization['name']) ?></li>
-            </ol>
-        </nav>
-        <div class="d-flex justify-content-between align-items-start">
+    <div style="margin-bottom: var(--space-8);">
+        <div style="font-size: var(--text-sm); color: var(--neutral-500); margin-bottom: var(--space-2);">
+            <a href="/admin/organizations" style="color: var(--primary-blue); text-decoration: none;">Organizations</a>
+            <span>/</span>
+            <span><?= htmlspecialchars($organization['name']) ?></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
-                <h1 class="h3 mb-1"><?= htmlspecialchars($organization['name']) ?></h1>
-                <p class="text-muted mb-0">
+                <h1 class="ds-section-title"><?= htmlspecialchars($organization['name']) ?></h1>
+                <div class="ds-section-desc" style="display: flex; align-items: center; gap: var(--space-3);">
                     <code><?= htmlspecialchars($organization['code']) ?></code>
                     •
                     <?php
                     $statusColors = [
-                        'active' => 'success',
-                        'inactive' => 'warning',
-                        'suspended' => 'danger'
+                        'active' => 'badge-success',
+                        'inactive' => 'badge-warning',
+                        'suspended' => 'badge-error'
                     ];
-                    $color = $statusColors[$organization['status']] ?? 'secondary';
+                    $colorClass = $statusColors[$organization['status']] ?? 'badge-default';
                     ?>
-                    <span class="badge bg-<?= $color ?>"><?= htmlspecialchars(ucfirst($organization['status'])) ?></span>
-                </p>
+                    <span class="badge <?= $colorClass ?>"><?= htmlspecialchars(ucfirst($organization['status'])) ?></span>
+                </div>
             </div>
             <div>
                 <a href="/admin/organizations/<?= $organization['id'] ?>/edit" class="btn btn-primary">
-                    <i class="bi bi-pencil"></i> Edit Organization
+                    ✏️ Edit Organization
                 </a>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <!-- Organization Details -->
-        <div class="col-lg-8">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-8);">
+        <!-- Main Content -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-8);">
             <!-- Basic Information Card -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-building"></i> Organization Details
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row mb-0">
-                        <dt class="col-sm-3">Organization Code:</dt>
-                        <dd class="col-sm-9"><code><?= htmlspecialchars($organization['code']) ?></code></dd>
+            <div class="card card-content">
+                <h5 class="card-title" style="margin-bottom: var(--space-4);">🏢 Organization Details</h5>
+                <dl class="card-desc" style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-2);">
+                    <dt>Code:</dt>
+                    <dd><code><?= htmlspecialchars($organization['code']) ?></code></dd>
 
-                        <dt class="col-sm-3">Name:</dt>
-                        <dd class="col-sm-9"><?= htmlspecialchars($organization['name']) ?></dd>
+                    <dt>Name:</dt>
+                    <dd><?= htmlspecialchars($organization['name']) ?></dd>
 
-                        <dt class="col-sm-3">Type:</dt>
-                        <dd class="col-sm-9">
-                            <span class="badge bg-secondary"><?= htmlspecialchars(ucfirst($organization['type'])) ?></span>
-                        </dd>
+                    <dt>Type:</dt>
+                    <dd><span class="badge badge-default"><?= htmlspecialchars(ucfirst($organization['type'])) ?></span></dd>
 
-                        <dt class="col-sm-3">Status:</dt>
-                        <dd class="col-sm-9">
-                            <span class="badge bg-<?= $color ?>"><?= htmlspecialchars(ucfirst($organization['status'])) ?></span>
-                        </dd>
-                    </dl>
-                </div>
+                    <dt>Status:</dt>
+                    <dd><span class="badge <?= $colorClass ?>"><?= htmlspecialchars(ucfirst($organization['status'])) ?></span></dd>
+                </dl>
             </div>
 
             <!-- Contact Information Card -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-person-lines-fill"></i> Contact Information
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row mb-0">
-                        <dt class="col-sm-3">Contact Person:</dt>
-                        <dd class="col-sm-9"><?= $organization['contact_person'] ? htmlspecialchars($organization['contact_person']) : '<span class="text-muted">Not specified</span>' ?></dd>
+            <div class="card card-content">
+                <h5 class="card-title" style="margin-bottom: var(--space-4);">📞 Contact Information</h5>
+                <dl class="card-desc" style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-2);">
+                    <dt>Contact Person:</dt>
+                    <dd><?= $organization['contact_person'] ? htmlspecialchars($organization['contact_person']) : '<span class="text-muted">Not specified</span>' ?></dd>
 
-                        <dt class="col-sm-3">Email:</dt>
-                        <dd class="col-sm-9">
-                            <?php if ($organization['contact_email']): ?>
-                                <a href="mailto:<?= htmlspecialchars($organization['contact_email']) ?>">
-                                    <?= htmlspecialchars($organization['contact_email']) ?>
-                                </a>
-                            <?php else: ?>
-                                <span class="text-muted">Not specified</span>
-                            <?php endif; ?>
-                        </dd>
+                    <dt>Email:</dt>
+                    <dd>
+                        <?php if ($organization['contact_email']): ?>
+                            <a href="mailto:<?= htmlspecialchars($organization['contact_email']) ?>" style="color: var(--primary-blue); text-decoration: none;">
+                                <?= htmlspecialchars($organization['contact_email']) ?>
+                            </a>
+                        <?php else: ?>
+                            <span class="text-muted">Not specified</span>
+                        <?php endif; ?>
+                    </dd>
 
-                        <dt class="col-sm-3">Phone:</dt>
-                        <dd class="col-sm-9">
-                            <?php if ($organization['contact_phone']): ?>
-                                <a href="tel:<?= htmlspecialchars($organization['contact_phone']) ?>">
-                                    <?= htmlspecialchars($organization['contact_phone']) ?>
-                                </a>
-                            <?php else: ?>
-                                <span class="text-muted">Not specified</span>
-                            <?php endif; ?>
-                        </dd>
+                    <dt>Phone:</dt>
+                    <dd>
+                        <?php if ($organization['contact_phone']): ?>
+                            <a href="tel:<?= htmlspecialchars($organization['contact_phone']) ?>" style="color: var(--primary-blue); text-decoration: none;">
+                                <?= htmlspecialchars($organization['contact_phone']) ?>
+                            </a>
+                        <?php else: ?>
+                            <span class="text-muted">Not specified</span>
+                        <?php endif; ?>
+                    </dd>
 
-                        <dt class="col-sm-3">Website:</dt>
-                        <dd class="col-sm-9">
-                            <?php if ($organization['website']): ?>
-                                <a href="<?= htmlspecialchars($organization['website']) ?>" target="_blank" rel="noopener">
-                                    <?= htmlspecialchars($organization['website']) ?>
-                                    <i class="bi bi-box-arrow-up-right small"></i>
-                                </a>
-                            <?php else: ?>
-                                <span class="text-muted">Not specified</span>
-                            <?php endif; ?>
-                        </dd>
-                    </dl>
-                </div>
+                    <dt>Website:</dt>
+                    <dd>
+                        <?php if ($organization['website']): ?>
+                            <a href="<?= htmlspecialchars($organization['website']) ?>" target="_blank" rel="noopener" style="color: var(--primary-blue); text-decoration: none;">
+                                <?= htmlspecialchars($organization['website']) ?> 🔗
+                            </a>
+                        <?php else: ?>
+                            <span class="text-muted">Not specified</span>
+                        <?php endif; ?>
+                    </dd>
+                </dl>
             </div>
 
             <!-- Address Information Card -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-geo-alt"></i> Address Information
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <?php if ($organization['address'] || $organization['city'] || $organization['province']): ?>
-                        <address class="mb-0">
-                            <?php if ($organization['address']): ?>
-                                <?= nl2br(htmlspecialchars($organization['address'])) ?><br>
-                            <?php endif; ?>
-                            <?php if ($organization['city']): ?>
-                                <?= htmlspecialchars($organization['city']) ?>
-                            <?php endif; ?>
-                            <?php if ($organization['province']): ?>
-                                <?= $organization['city'] ? ', ' : '' ?><?= htmlspecialchars($organization['province']) ?>
-                            <?php endif; ?>
-                            <?php if ($organization['postal_code']): ?>
-                                <br><?= htmlspecialchars($organization['postal_code']) ?>
-                            <?php endif; ?>
-                            <?php if ($organization['country']): ?>
-                                <br><?= htmlspecialchars($organization['country']) ?>
-                            <?php endif; ?>
-                        </address>
-                    <?php else: ?>
-                        <p class="text-muted mb-0">No address information available</p>
-                    <?php endif; ?>
-                </div>
+            <div class="card card-content">
+                <h5 class="card-title" style="margin-bottom: var(--space-4);">📍 Address Information</h5>
+                <?php if ($organization['address'] || $organization['city'] || $organization['province']): ?>
+                    <address class="card-desc" style="font-style: normal;">
+                        <?php if ($organization['address']): ?>
+                            <?= nl2br(htmlspecialchars($organization['address'])) ?><br>
+                        <?php endif; ?>
+                        <?php if ($organization['city']): ?>
+                            <?= htmlspecialchars($organization['city']) ?>
+                        <?php endif; ?>
+                        <?php if ($organization['province']): ?>
+                            <?= $organization['city'] ? ', ' : '' ?><?= htmlspecialchars($organization['province']) ?>
+                        <?php endif; ?>
+                        <?php if ($organization['postal_code']): ?>
+                            <br><?= htmlspecialchars($organization['postal_code']) ?>
+                        <?php endif; ?>
+                        <?php if ($organization['country']): ?>
+                            <br><?= htmlspecialchars($organization['country']) ?>
+                        <?php endif; ?>
+                    </address>
+                <?php else: ?>
+                    <p class="card-desc">No address information available</p>
+                <?php endif; ?>
             </div>
 
             <!-- Organization Users Card -->
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-people"></i> Users (<?= count($users) ?>)
-                    </h5>
+            <div class="card card-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                    <h5 class="card-title">👥 Users (<?= count($users) ?>)</h5>
                     <a href="/admin/users/create?organization_id=<?= $organization['id'] ?>" class="btn btn-sm btn-primary">
-                        <i class="bi bi-plus-lg"></i> Add User
+                        ➕ Add User
                     </a>
                 </div>
-                <div class="card-body">
-                    <?php if (empty($users)): ?>
-                        <div class="text-center py-4">
-                            <i class="bi bi-people text-muted" style="font-size: 2rem;"></i>
-                            <p class="text-muted mt-3 mb-3">No users in this organization</p>
-                            <a href="/admin/users/create?organization_id=<?= $organization['id'] ?>" class="btn btn-sm btn-primary">
-                                <i class="bi bi-plus-lg"></i> Add First User
-                            </a>
-                        </div>
-                    <?php else: ?>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover align-middle mb-0">
-                                <thead>
+                <?php if (empty($users)): ?>
+                    <div style="text-align: center; padding: var(--space-6);">
+                        <p class="card-desc">No users in this organization</p>
+                        <a href="/admin/users/create?organization_id=<?= $organization['id'] ?>" class="btn btn-sm btn-primary" style="margin-top: var(--space-4);">
+                            Add First User
+                        </a>
+                    </div>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="ds-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($users as $user): ?>
                                     <tr>
-                                        <th>Name</th>
-                                        <th>Email</th>
-                                        <th>Role</th>
-                                        <th>Status</th>
-                                        <th class="text-end">Actions</th>
+                                        <td>
+                                            <strong><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?></strong>
+                                        </td>
+                                        <td><?= htmlspecialchars($user['email']) ?></td>
+                                        <td>
+                                            <?php
+                                            $roleNames = ['Learner']; // Simplified
+                                            ?>
+                                            <span class="badge badge-primary"><?= implode(', ', $roleNames) ?></span>
+                                        </td>
+                                        <td>
+                                            <?php if ($user['deleted_at']): ?>
+                                                <span class="badge badge-error">Inactive</span>
+                                            <?php else: ?>
+                                                <span class="badge badge-success">Active</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <a href="/admin/users/<?= $user['id'] ?>" class="btn btn-sm btn-secondary">
+                                                👁️
+                                            </a>
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($users as $user): ?>
-                                        <tr>
-                                            <td>
-                                                <strong><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?></strong>
-                                            </td>
-                                            <td><?= htmlspecialchars($user['email']) ?></td>
-                                            <td>
-                                                <?php
-                                                // Get user roles (simplified for display)
-                                                $roleNames = ['Learner']; // Default
-                                                ?>
-                                                <span class="badge bg-info"><?= implode(', ', $roleNames) ?></span>
-                                            </td>
-                                            <td>
-                                                <?php if ($user['deleted_at']): ?>
-                                                    <span class="badge bg-danger">Inactive</span>
-                                                <?php else: ?>
-                                                    <span class="badge bg-success">Active</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td class="text-end">
-                                                <a href="/admin/users/<?= $user['id'] ?>" class="btn btn-sm btn-outline-primary">
-                                                    <i class="bi bi-eye"></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 
         <!-- Sidebar -->
-        <div class="col-lg-4">
+        <div style="display: flex; flex-direction: column; gap: var(--space-8);">
             <!-- Statistics Card -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-graph-up"></i> Statistics
-                    </h5>
+            <div class="card card-content">
+                <h5 class="card-title" style="margin-bottom: var(--space-4);">📈 Statistics</h5>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--neutral-200);">
+                    <h6 class="card-desc">Total Users</h6>
+                    <h3 class="stat-value"><?= $user_counts['total'] ?></h3>
                 </div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
-                        <div>
-                            <h6 class="text-muted mb-0">Total Users</h6>
-                            <h3 class="mb-0"><?= $user_counts['total'] ?></h3>
-                        </div>
-                        <i class="bi bi-people text-primary" style="font-size: 2rem;"></i>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
-                        <div>
-                            <h6 class="text-muted mb-0">Active Users</h6>
-                            <h3 class="mb-0 text-success"><?= $user_counts['active'] ?></h3>
-                        </div>
-                        <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-muted mb-0">Inactive Users</h6>
-                            <h3 class="mb-0 text-danger"><?= $user_counts['inactive'] ?></h3>
-                        </div>
-                        <i class="bi bi-x-circle text-danger" style="font-size: 2rem;"></i>
-                    </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--neutral-200);">
+                    <h6 class="card-desc" style="color: var(--secondary-green);">Active Users</h6>
+                    <h3 class="stat-value" style="color: var(--secondary-green);"><?= $user_counts['active'] ?></h3>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-3);">
+                    <h6 class="card-desc" style="color: var(--secondary-red);">Inactive Users</h6>
+                    <h3 class="stat-value" style="color: var(--secondary-red);"><?= $user_counts['inactive'] ?></h3>
                 </div>
             </div>
 
             <!-- Metadata Card -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-info-circle"></i> Metadata
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row mb-0 small">
-                        <dt class="col-sm-5">Organization ID:</dt>
-                        <dd class="col-sm-7">#<?= $organization['id'] ?></dd>
+            <div class="card card-content">
+                <h5 class="card-title" style="margin-bottom: var(--space-4);">ℹ️ Metadata</h5>
+                <dl class="card-desc" style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-2);">
+                    <dt>ID:</dt>
+                    <dd>#<?= $organization['id'] ?></dd>
 
-                        <dt class="col-sm-5">Created:</dt>
-                        <dd class="col-sm-7"><?= date('M d, Y g:i A', strtotime($organization['created_at'])) ?></dd>
+                    <dt>Created:</dt>
+                    <dd><?= date('M d, Y', strtotime($organization['created_at'])) ?></dd>
 
-                        <dt class="col-sm-5">Last Updated:</dt>
-                        <dd class="col-sm-7"><?= date('M d, Y g:i A', strtotime($organization['updated_at'])) ?></dd>
-                    </dl>
-                </div>
+                    <dt>Updated:</dt>
+                    <dd><?= date('M d, Y', strtotime($organization['updated_at'])) ?></dd>
+                </dl>
             </div>
 
             <!-- Quick Actions Card -->
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-lightning"></i> Quick Actions
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <div class="d-grid gap-2">
-                        <a href="/admin/organizations/<?= $organization['id'] ?>/edit" class="btn btn-outline-primary">
-                            <i class="bi bi-pencil"></i> Edit Organization
-                        </a>
-                        <a href="/admin/users/create?organization_id=<?= $organization['id'] ?>" class="btn btn-outline-success">
-                            <i class="bi bi-person-plus"></i> Add User
-                        </a>
-                        <a href="/admin/users?organization=<?= $organization['id'] ?>" class="btn btn-outline-info">
-                            <i class="bi bi-people"></i> View All Users
-                        </a>
-                    </div>
+            <div class="card card-content">
+                <h5 class="card-title" style="margin-bottom: var(--space-4);">⚡ Quick Actions</h5>
+                <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    <a href="/admin/organizations/<?= $organization['id'] ?>/edit" class="btn btn-secondary">
+                        ✏️ Edit Organization
+                    </a>
+                    <a href="/admin/users/create?organization_id=<?= $organization['id'] ?>" class="btn btn-secondary">
+                        ➕ Add User
+                    </a>
+                    <a href="/admin/users?organization=<?= $organization['id'] ?>" class="btn btn-secondary">
+                        👥 View All Users
+                    </a>
                 </div>
             </div>
         </div>

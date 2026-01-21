@@ -18,7 +18,7 @@ unset($_SESSION['form_data'], $_SESSION['form_errors']);
                     <h4 class="mb-0">Create New Assessment</h4>
                 </div>
                 <div class="card-body">
-                    <form method="POST" action="/courses/<?= $course_id ?>/assessments">
+                    <form method="POST" action="<?= url('/courses/' . $course_id . '/assessments') ?>">
                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
 
                         <!-- Title -->

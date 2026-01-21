@@ -46,7 +46,9 @@ class CourseController extends Controller
             'search' => $this->input('q')
         ];
 
-        $coursesData = $this->courseRepository->findAll($filters, $limit, $offset);
+        $userId = $this->auth->id();
+
+        $coursesData = $this->courseRepository->findAll($filters, $limit, $offset, $userId);
         $totalCourses = $this->courseRepository->count($filters);
         $categories = $this->courseRepository->getCategories();
 
@@ -71,8 +73,15 @@ class CourseController extends Controller
      */
     public function create(): void
     {
+        // Check if user has permission to create courses
+        if (!$this->auth->hasRole(['super_admin', 'admin', 'program_manager', 'trainer'])) {
+            $this->session()->error('You do not have permission to create courses.');
+            $this->redirect('/courses');
+            return;
+        }
+
         $categories = $this->courseRepository->getCategories();
-        
+
         $this->view('courses/create', [
             'title' => 'Create New Course',
             'categories' => $categories

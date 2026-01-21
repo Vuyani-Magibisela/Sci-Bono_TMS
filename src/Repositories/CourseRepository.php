@@ -40,16 +40,27 @@ class CourseRepository
     /**
      * Find all courses with pagination and filters
      */
-    public function findAll(array $filters = [], int $limit = 20, int $offset = 0): array
+    public function findAll(array $filters = [], int $limit = 20, int $offset = 0, ?int $userId = null): array
     {
         $sql = "SELECT c.*, cat.name as category_name, 
-                       CONCAT(u.first_name, ' ', u.last_name) as instructor_name
-                FROM courses c
-                LEFT JOIN course_categories cat ON c.category_id = cat.id
-                LEFT JOIN users u ON c.created_by = u.id
-                WHERE c.deleted_at IS NULL";
+                       CONCAT(u.first_name, ' ', u.last_name) as instructor_name";
 
         $params = [];
+
+        if ($userId) {
+            $sql .= ", (e.id IS NOT NULL) as is_enrolled ";
+        }
+
+        $sql .= " FROM courses c
+                  LEFT JOIN course_categories cat ON c.category_id = cat.id
+                  LEFT JOIN users u ON c.created_by = u.id";
+        
+        if ($userId) {
+            $sql .= " LEFT JOIN enrollments e ON e.course_id = c.id AND e.user_id = ? ";
+            $params[] = $userId;
+        }
+
+        $sql .= " WHERE c.deleted_at IS NULL";
 
         if (!empty($filters['status'])) {
             $sql .= " AND c.status = ?";

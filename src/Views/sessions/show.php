@@ -264,7 +264,7 @@ $isPast = strtotime($session['session_date'] . ' ' . $session['end_time']) < tim
 <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" action="/sessions/<?= $session['id'] ?>/cancel">
+            <form method="POST" action="<?= url('/sessions/' . $session['id'] . '/cancel') ?>">
                 <div class="modal-header">
                     <h5 class="modal-title">Cancel Session</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

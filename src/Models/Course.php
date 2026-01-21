@@ -29,6 +29,7 @@ class Course
     public ?string $instructor_name = null;
     public int $modules_count = 0;
     public int $lessons_count = 0;
+    public ?bool $is_enrolled = false;
 
     public function __construct(array $data = [])
     {

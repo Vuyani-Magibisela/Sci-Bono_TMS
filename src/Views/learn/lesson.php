@@ -6,49 +6,44 @@
     <meta name="csrf-token" content="<?= csrf_token() ?>">
     <title><?= e($page_title ?? 'Lesson') ?> - Sci-Bono TMS</title>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
-
     <!-- Styles -->
-    <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
-    <link rel="stylesheet" href="<?= asset('css/learn.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/design-system.css') ?>">
 </head>
-<body class="learn-layout">
+<body style="display: flex; min-height: 100vh; background-color: var(--neutral-50);">
     <!-- Course Navigation Sidebar -->
-    <aside class="learn-sidebar" id="learnSidebar">
-        <div class="sidebar-header">
-            <div class="course-info">
-                <h2 class="course-title"><?= e($course['title']) ?></h2>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: <?= $progressData['statistics']['completion_percentage'] ?>%"></div>
+    <aside class="card card-content" id="learnSidebar" style="width: 280px; flex-shrink: 0; border-radius: 0 var(--radius-xl) var(--radius-xl) 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;">
+        <div style="padding: var(--space-4);">
+            <div style="margin-bottom: var(--space-6);">
+                <h2 class="card-title"><?= e($course['title']) ?></h2>
+                <div class="progress-bar" style="margin-top: var(--space-2);">
+                    <div class="progress-fill" style="width: <?= $progressData['statistics']['completion_percentage'] ?>%;"></div>
                 </div>
-                <p class="progress-text">
+                <p style="font-size: var(--text-sm); color: var(--neutral-600); margin-top: var(--space-1);">
                     <?= (int)$progressData['statistics']['completed_lessons'] ?> / <?= (int)$progressData['statistics']['total_lessons'] ?> lessons complete
                 </p>
             </div>
-            <button class="sidebar-toggle" id="sidebarToggle">
-                <span class="toggle-icon">×</span>
+            <button class="btn btn-icon btn-ghost" id="sidebarToggle" style="position: absolute; top: var(--space-4); right: var(--space-4);">
+                <span style="font-size: var(--text-xl);">×</span>
             </button>
         </div>
 
-        <nav class="sidebar-nav">
-            <a href="<?= url("/learn/overview/{$course['id']}") ?>" class="sidebar-link">
+        <nav style="margin-bottom: var(--space-6);">
+            <a href="<?= url("/learn/overview/{$course['id']}") ?>" class="ds-nav-link" style="padding: var(--space-2) var(--space-4); display: flex; align-items: center; gap: var(--space-2);">
                 <span>📊</span> Course Overview
             </a>
-            <a href="<?= url("/enrollments/my-courses") ?>" class="sidebar-link">
+            <a href="<?= url("/enrollments/my-courses") ?>" class="ds-nav-link" style="padding: var(--space-2) var(--space-4); display: flex; align-items: center; gap: var(--space-2);">
                 <span>←</span> My Courses
             </a>
         </nav>
 
-        <div class="modules-list">
+        <div style="padding: var(--space-4);">
             <?php foreach ($modules as $module): ?>
-                <div class="module-item <?= $module['id'] === $lesson['module_id'] ? 'active' : '' ?>">
-                    <div class="module-header">
-                        <h3 class="module-title"><?= e($module['title']) ?></h3>
+                <div class="card" style="margin-bottom: var(--space-4); background-color: var(--neutral-100); border-radius: var(--radius-lg);">
+                    <div style="padding: var(--space-3) var(--space-4); cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                        <h3 style="font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--neutral-800);"><?= e($module['title']) ?></h3>
+                        <span><?= $module['id'] === $lesson['module_id'] ? '▲' : '▼' ?></span>
                     </div>
-                    <div class="lessons-list">
+                    <div class="<?= $module['id'] === $lesson['module_id'] ? '' : 'hidden' ?>" style="padding-bottom: var(--space-2);">
                         <?php foreach ($module['lessons'] as $les): ?>
                             <?php
                                 $isActive = ($les['id'] === $lesson['id']);
@@ -62,13 +57,12 @@
                                 $isCompleted = $lesProgress && $lesProgress['completed'];
                             ?>
                             <a href="<?= url("/learn/lesson/{$les['id']}") ?>"
-                               class="lesson-item <?= $isActive ? 'active' : '' ?> <?= $isCompleted ? 'completed' : '' ?>">
-                                <span class="lesson-icon">
-                                    <?= $isCompleted ? '✓' : '○' ?>
-                                </span>
-                                <span class="lesson-name"><?= e($les['title']) ?></span>
+                               class="ds-nav-link"
+                               style="padding: var(--space-2) var(--space-4); display: flex; align-items: center; gap: var(--space-2); <?= $isActive ? 'background-color: var(--primary-blue); color: var(--white);' : '' ?> <?= $isCompleted ? 'color: var(--secondary-green);' : '' ?>">
+                                <span style="font-size: var(--text-sm);"><?= $isCompleted ? '✓' : '○' ?></span>
+                                <span style="flex-grow: 1;"><?= e($les['title']) ?></span>
                                 <?php if ($les['duration']): ?>
-                                    <span class="lesson-duration"><?= (int)$les['duration'] ?>min</span>
+                                    <span style="font-size: var(--text-xs); color: <?= $isActive ? 'var(--white)' : 'var(--neutral-500)' ?>;"><?= (int)$les['duration'] ?>min</span>
                                 <?php endif; ?>
                             </a>
                         <?php endforeach; ?>
@@ -79,89 +73,89 @@
     </aside>
 
     <!-- Main Content Area -->
-    <main class="learn-main">
+    <main style="flex-grow: 1; padding: var(--space-8);">
         <!-- Top Navigation Bar -->
-        <div class="learn-topbar">
-            <button class="sidebar-toggle-mobile" id="sidebarToggleMobile">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8); background-color: var(--white); padding: var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+            <button class="btn btn-secondary" id="sidebarToggleMobile">
                 <span>☰</span> Course Menu
             </button>
 
-            <div class="lesson-navigation">
+            <div style="display: flex; gap: var(--space-4); align-items: center;">
                 <?php if ($navigation['previous']): ?>
-                    <a href="<?= url("/learn/lesson/{$navigation['previous']['id']}") ?>" class="nav-btn prev-btn">
+                    <a href="<?= url("/learn/lesson/{$navigation['previous']['id']}") ?>" class="btn btn-secondary">
                         <span>← Previous</span>
-                        <small><?= e($navigation['previous']['title']) ?></small>
+                        <small style="display: block; font-size: var(--text-xs);"><?= e($navigation['previous']['title']) ?></small>
                     </a>
                 <?php endif; ?>
 
-                <div class="lesson-position">
+                <div style="font-size: var(--text-sm); color: var(--neutral-700); font-weight: var(--font-medium);">
                     Lesson <?= $navigation['current_position'] ?> of <?= $navigation['total_lessons'] ?>
                 </div>
 
                 <?php if ($navigation['next']): ?>
-                    <a href="<?= url("/learn/lesson/{$navigation['next']['id']}") ?>" class="nav-btn next-btn">
+                    <a href="<?= url("/learn/lesson/{$navigation['next']['id']}") ?>" class="btn btn-primary">
                         <span>Next →</span>
-                        <small><?= e($navigation['next']['title']) ?></small>
+                        <small style="display: block; font-size: var(--text-xs);"><?= e($navigation['next']['title']) ?></small>
                     </a>
                 <?php endif; ?>
             </div>
         </div>
 
         <!-- Lesson Content -->
-        <div class="lesson-content">
-            <div class="lesson-header">
-                <div class="breadcrumb">
-                    <a href="<?= url("/learn/overview/{$course['id']}") ?>"><?= e($course['title']) ?></a>
+        <div class="card card-content" style="padding: var(--space-8);">
+            <div style="margin-bottom: var(--space-8);">
+                <div style="font-size: var(--text-sm); color: var(--neutral-500); margin-bottom: var(--space-2);">
+                    <a href="<?= url("/learn/overview/{$course['id']}") ?>" style="color: var(--primary-blue); text-decoration: none;"><?= e($course['title']) ?></a>
                     <span>/</span>
                     <span><?= e($module['title']) ?></span>
                 </div>
-                <h1 class="lesson-title"><?= e($lesson['title']) ?></h1>
+                <h1 class="ds-section-title"><?= e($lesson['title']) ?></h1>
 
                 <?php if ($lesson['description']): ?>
-                    <p class="lesson-description"><?= e($lesson['description']) ?></p>
+                    <p class="ds-section-desc"><?= e($lesson['description']) ?></p>
                 <?php endif; ?>
 
-                <div class="lesson-meta">
+                <div style="display: flex; gap: var(--space-4); margin-top: var(--space-4); font-size: var(--text-sm); color: var(--neutral-600);">
                     <?php if ($lesson['duration']): ?>
-                        <span class="meta-item">⏱ <?= (int)$lesson['duration'] ?> minutes</span>
+                        <span>⏱ <?= (int)$lesson['duration'] ?> minutes</span>
                     <?php endif; ?>
-                    <span class="meta-item">📝 <?= ucfirst($lesson['type']) ?></span>
+                    <span>📝 <?= ucfirst($lesson['type']) ?></span>
                     <?php if ($lessonProgress && $lessonProgress['completed']): ?>
-                        <span class="meta-item completed-badge">✓ Completed</span>
+                        <span class="badge badge-success">✓ Completed</span>
                     <?php endif; ?>
                 </div>
             </div>
 
             <!-- Content Blocks -->
-            <div class="content-blocks">
+            <div style="margin-bottom: var(--space-8);">
                 <?php if (empty($contentBlocks)): ?>
-                    <div class="empty-state">
-                        <p>No content available for this lesson yet.</p>
+                    <div class="card card-content">
+                        <p style="text-align: center; color: var(--neutral-600);">No content available for this lesson yet.</p>
                     </div>
                 <?php else: ?>
                     <?php foreach ($contentBlocks as $block): ?>
-                        <div class="content-block content-block-<?= e($block['type']) ?>" data-block-id="<?= $block['id'] ?>">
+                        <div style="margin-bottom: var(--space-6);">
                             <?php if ($block['type'] === 'text'): ?>
-                                <div class="text-content">
+                                <div style="font-size: var(--text-base); line-height: var(--leading-relaxed); color: var(--neutral-700);">
                                     <?= $block['content'] ?>
                                 </div>
 
                             <?php elseif ($block['type'] === 'heading'): ?>
-                                <h2 class="content-heading"><?= e($block['content']) ?></h2>
+                                <h2 class="ds-subsection-title"><?= e($block['content']) ?></h2>
 
                             <?php elseif ($block['type'] === 'video'): ?>
-                                <div class="video-container">
+                                <div style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-lg);">
                                     <?php if (strpos($block['content'], 'youtube.com') !== false || strpos($block['content'], 'youtu.be') !== false): ?>
                                         <?php
                                             preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/', $block['content'], $matches);
                                             $videoId = $matches[1] ?? '';
                                         ?>
-                                        <iframe src="https://www.youtube.com/embed/<?= e($videoId) ?>"
+                                        <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" src="https://www.youtube.com/embed/<?= e($videoId) ?>"
                                                 frameborder="0"
                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                 allowfullscreen></iframe>
                                     <?php else: ?>
-                                        <video controls>
+                                        <video controls style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: var(--radius-lg);">
                                             <source src="<?= e($block['content']) ?>" type="video/mp4">
                                             Your browser does not support the video tag.
                                         </video>
@@ -169,49 +163,53 @@
                                 </div>
 
                             <?php elseif ($block['type'] === 'image'): ?>
-                                <div class="image-container">
-                                    <img src="<?= e($block['content']) ?>" alt="Lesson content">
+                                <div style="text-align: center;">
+                                    <img src="<?= e($block['content']) ?>" alt="Lesson content" style="max-width: 100%; height: auto; border-radius: var(--radius-lg);">
                                     <?php if ($block['metadata']): ?>
                                         <?php $meta = json_decode($block['metadata'], true); ?>
                                         <?php if (isset($meta['caption'])): ?>
-                                            <p class="image-caption"><?= e($meta['caption']) ?></p>
+                                            <p style="font-size: var(--text-sm); color: var(--neutral-600); margin-top: var(--space-2);"><?= e($meta['caption']) ?></p>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
 
                             <?php elseif ($block['type'] === 'file'): ?>
-                                <div class="file-block">
-                                    <div class="file-info">
-                                        <span class="file-icon">📄</span>
-                                        <div class="file-details">
-                                            <p class="file-name"><?= e(basename($block['content'])) ?></p>
-                                            <?php if ($block['metadata']): ?>
-                                                <?php $meta = json_decode($block['metadata'], true); ?>
-                                                <?php if (isset($meta['size'])): ?>
-                                                    <p class="file-size"><?= e($meta['size']) ?></p>
-                                                <?php endif; ?>
+                                <div class="card card-content" style="display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4);">
+                                    <span style="font-size: var(--text-2xl);">📄</span>
+                                    <div style="flex-grow: 1;">
+                                        <h4 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-1);"><?= e(basename($block['content'])) ?></h4>
+                                        <?php if ($block['metadata']): ?>
+                                            <?php $meta = json_decode($block['metadata'], true); ?>
+                                            <?php if (isset($meta['size'])): ?>
+                                                <p style="font-size: var(--text-sm); color: var(--neutral-600);"><?= e($meta['size']) ?></p>
                                             <?php endif; ?>
-                                        </div>
+                                        <?php endif; ?>
                                     </div>
-                                    <a href="<?= e($block['content']) ?>" download class="btn btn-sm btn-primary">Download</a>
+                                    <a href="<?= e($block['content']) ?>" download class="btn btn-sm btn-secondary">Download</a>
                                 </div>
 
                             <?php elseif ($block['type'] === 'code'): ?>
-                                <pre class="code-block"><code><?= e($block['content']) ?></code></pre>
+                                <div class="ds-code-block">
+                                    <div class="ds-code-header">
+                                        <span class="ds-code-lang">CODE</span>
+                                        <button class="ds-code-copy" onclick="copyCode(this)">Copy</button>
+                                    </div>
+                                    <div class="ds-code-content">
+                                        <pre><code><?= e($block['content']) ?></code></pre>
+                                    </div>
+                                </div>
 
                             <?php elseif ($block['type'] === 'quiz'): ?>
-                                <div class="quiz-block">
-                                    <div class="quiz-header">
-                                        <h3>📝 Knowledge Check</h3>
-                                    </div>
+                                <div class="card card-content">
+                                    <h3 class="card-title">📝 Knowledge Check</h3>
                                     <?php $quizData = json_decode($block['content'], true); ?>
                                     <?php if ($quizData && isset($quizData['question'])): ?>
-                                        <p class="quiz-question"><?= e($quizData['question']) ?></p>
+                                        <p style="font-size: var(--text-base); color: var(--neutral-700); margin-bottom: var(--space-4);"><?= e($quizData['question']) ?></p>
                                         <?php if (isset($quizData['options'])): ?>
-                                            <div class="quiz-options">
+                                            <div style="display: flex; flex-direction: column; gap: var(--space-3);">
                                                 <?php foreach ($quizData['options'] as $idx => $option): ?>
-                                                    <label class="quiz-option">
-                                                        <input type="radio" name="quiz_<?= $block['id'] ?>" value="<?= $idx ?>">
+                                                    <label class="form-checkbox-group">
+                                                        <input type="radio" name="quiz_<?= $block['id'] ?>" value="<?= $idx ?>" class="form-checkbox">
                                                         <span><?= e($option) ?></span>
                                                     </label>
                                                 <?php endforeach; ?>
@@ -228,12 +226,12 @@
 
             <!-- Lesson Resources -->
             <?php if (!empty($lessonResources) || !empty($courseResources)): ?>
-                <div class="lesson-resources">
-                    <h2 class="resources-title">📚 Resources</h2>
-                    <div class="resources-grid">
+                <div style="margin-bottom: var(--space-8);">
+                    <h2 class="ds-section-title" style="margin-bottom: var(--space-6);">📚 Resources</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4);">
                         <?php foreach ($lessonResources as $resource): ?>
-                            <div class="resource-card">
-                                <span class="resource-icon">
+                            <div class="card card-content" style="display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4);">
+                                <span style="font-size: var(--text-2xl);">
                                     <?php
                                         $ext = strtolower(pathinfo($resource['file_path'], PATHINFO_EXTENSION));
                                         echo match($ext) {
@@ -245,14 +243,14 @@
                                         };
                                     ?>
                                 </span>
-                                <div class="resource-info">
-                                    <h4><?= e($resource['title']) ?></h4>
+                                <div style="flex-grow: 1;">
+                                    <h4 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-1);"><?= e($resource['title']) ?></h4>
                                     <?php if ($resource['description']): ?>
-                                        <p><?= e($resource['description']) ?></p>
+                                        <p style="font-size: var(--text-sm); color: var(--neutral-600);"><?= e($resource['description']) ?></p>
                                     <?php endif; ?>
-                                    <span class="resource-type"><?= ucfirst($resource['type']) ?></span>
+                                    <span class="badge badge-default" style="margin-top: var(--space-1);"><?= ucfirst($resource['type']) ?></span>
                                 </div>
-                                <a href="<?= url("/resources/{$resource['id']}/download") ?>" class="btn btn-sm btn-outline">Download</a>
+                                <a href="<?= url("/resources/{$resource['id']}/download") ?>" class="btn btn-sm btn-secondary">Download</a>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -260,7 +258,7 @@
             <?php endif; ?>
 
             <!-- Lesson Actions -->
-            <div class="lesson-actions">
+            <div style="display: flex; justify-content: flex-end; gap: var(--space-4); margin-bottom: var(--space-8);">
                 <?php if ($lessonProgress && $lessonProgress['completed']): ?>
                     <button type="button" class="btn btn-secondary mark-incomplete-btn" data-enrollment-id="<?= $enrollment['id'] ?>" data-lesson-id="<?= $lesson['id'] ?>">
                         Mark as Incomplete
@@ -272,11 +270,11 @@
                 <?php endif; ?>
 
                 <?php if ($navigation['next']): ?>
-                    <a href="<?= url("/learn/lesson/{$navigation['next']['id']}") ?>" class="btn btn-accent">
+                    <a href="<?= url("/learn/lesson/{$navigation['next']['id']}") ?>" class="btn btn-primary">
                         Continue to Next Lesson →
                     </a>
                 <?php else: ?>
-                    <a href="<?= url("/learn/overview/{$course['id']}") ?>" class="btn btn-accent">
+                    <a href="<?= url("/learn/overview/{$course['id']}") ?>" class="btn btn-primary">
                         View Course Overview →
                     </a>
                 <?php endif; ?>
@@ -284,10 +282,10 @@
         </div>
 
         <!-- Notes Section -->
-        <div class="lesson-notes">
-            <h3 class="notes-title">📝 My Notes</h3>
-            <textarea class="notes-textarea" id="lessonNotes" placeholder="Take notes while learning..."><?= e($lessonProgress['notes'] ?? '') ?></textarea>
-            <button type="button" class="btn btn-sm btn-primary save-notes-btn" data-enrollment-id="<?= $enrollment['id'] ?>" data-lesson-id="<?= $lesson['id'] ?>">
+        <div class="card card-content">
+            <h3 class="card-title">📝 My Notes</h3>
+            <textarea class="form-textarea" id="lessonNotes" placeholder="Take notes while learning..." style="margin-top: var(--space-4); margin-bottom: var(--space-4);"><?= e($lessonProgress['notes'] ?? '') ?></textarea>
+            <button type="button" class="btn btn-primary btn-sm save-notes-btn" data-enrollment-id="<?= $enrollment['id'] ?>" data-lesson-id="<?= $lesson['id'] ?>">
                 Save Notes
             </button>
         </div>
@@ -302,6 +300,34 @@
 
     <!-- JavaScript -->
     <script>
+        // Sidebar Toggle
+        const sidebar = document.getElementById('learnSidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarToggleMobile = document.getElementById('sidebarToggleMobile');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden-sidebar');
+        });
+
+        sidebarToggleMobile.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden-sidebar');
+        });
+        
+        // Copy Code Block (from design system)
+        function copyCode(button) {
+            const codeBlock = button.closest('.ds-code-block').querySelector('code');
+            const textarea = document.createElement('textarea');
+            textarea.value = codeBlock.innerText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            textarea.remove();
+            button.textContent = 'Copied!';
+            setTimeout(() => {
+                button.textContent = 'Copy';
+            }, 2000);
+        }
+
         const enrollmentId = <?= $enrollment['id'] ?>;
         const lessonId = <?= $lesson['id'] ?>;
         const apiBase = '<?= url('/api') ?>';

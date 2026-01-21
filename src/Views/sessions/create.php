@@ -35,7 +35,7 @@ $selectedCourseId = $course_id ?? null;
     <div class="row">
         <!-- Main Form -->
         <div class="col-lg-8">
-            <form id="sessionForm" method="POST" action="/sessions" class="needs-validation" novalidate>
+            <form id="sessionForm" method="POST" action="<?= url('/sessions') ?>" class="needs-validation" novalidate>
                 <!-- Basic Information Card -->
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white py-3">

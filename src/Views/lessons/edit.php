@@ -3,99 +3,97 @@
 <!-- Quill CSS -->
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 
-<div class="container-fluid">
-    <div class="row">
+<div class="ds-container" style="padding-top: var(--space-8); padding-bottom: var(--space-8);">
+    <div style="display: flex; gap: var(--space-8);">
         <!-- Sidebar Navigation -->
-        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
-            <div class="position-sticky pt-3">
-                <a href="<?= url('/courses/' . $course->id . '/builder') ?>" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-decoration-none px-3">
-                    <svg class="bi me-2" width="16" height="16"><use xlink:href="#arrow-left"/></svg>
-                    <span class="fs-6 text-muted">Back to Builder</span>
+        <aside class="card card-content" style="width: 280px; flex-shrink: 0;">
+            <div style="position: sticky; top: var(--space-8);">
+                <a href="<?= url('/courses/' . $course->id . '/builder') ?>" class="ds-nav-link" style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4);">
+                    ← Back to Builder
                 </a>
-                <hr>
-                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
-                    <span>Lesson Content</span>
+                <hr style="border-color: var(--neutral-200); margin: var(--space-4) 0;">
+                <h6 style="font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--neutral-600); margin-bottom: var(--space-3);">
+                    Lesson Content
                 </h6>
-                <div class="d-grid gap-2 px-3 mt-3">
-                    <button class="btn btn-outline-primary btn-sm text-start add-block-btn" data-type="text">
-                        <svg class="feather me-2" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        Text Block
+                <div style="display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3);">
+                    <button class="btn btn-secondary add-block-btn" data-type="text">
+                        📝 Text Block
                     </button>
-                    <button class="btn btn-outline-secondary btn-sm text-start add-block-btn" data-type="video">
-                        <svg class="feather me-2" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
-                        Video Embed
+                    <button class="btn btn-secondary add-block-btn" data-type="video">
+                        📹 Video Embed
                     </button>
-                    <button class="btn btn-outline-secondary btn-sm text-start add-block-btn" data-type="image">
-                        <svg class="feather me-2" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                        Image
+                    <button class="btn btn-secondary add-block-btn" data-type="image">
+                        🖼️ Image
                     </button>
                     <!-- Future: Quiz, File -->
                 </div>
             </div>
-        </div>
+        </aside>
 
         <!-- Main Content -->
-        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
-            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                <h1 class="h2">Edit Lesson: <?= e($lesson->title) ?></h1>
-                <div class="btn-toolbar mb-2 mb-md-0">
-                    <a href="<?= url('/courses/' . $course->id . '/builder') ?>" class="btn btn-sm btn-outline-secondary">Done</a>
+        <main style="flex-grow: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--neutral-200);">
+                <h1 class="ds-section-title">Edit Lesson: <?= e($lesson->title) ?></h1>
+                <div style="display: flex; gap: var(--space-2);">
+                    <a href="<?= url('/courses/' . $course->id . '/builder') ?>" class="btn btn-secondary">Done</a>
                 </div>
             </div>
 
             <div id="lesson-editor" data-lesson-id="<?= $lesson->id ?>">
                 <div id="blocks-container">
                     <?php if (empty($lesson->content_blocks)): ?>
-                        <div class="text-center py-5 bg-light rounded border border-dashed" id="empty-state">
-                            <p class="text-muted mb-3">This lesson has no content yet.</p>
-                            <p class="text-muted small">Use the sidebar to add content blocks.</p>
+                        <div class="card card-content" style="text-align: center; padding: var(--space-8); border-style: dashed; border-color: var(--neutral-300);">
+                            <p class="card-desc" style="margin-bottom: var(--space-3);">This lesson has no content yet.</p>
+                            <p class="card-desc">Use the sidebar to add content blocks.</p>
                         </div>
                     <?php else: ?>
                         <?php foreach ($lesson->content_blocks as $block): ?>
-                            <div class="card mb-3 block-item" data-block-id="<?= $block->id ?>" data-type="<?= $block->type ?>">
-                                <div class="card-header d-flex justify-content-between align-items-center bg-white py-1">
-                                    <div class="d-flex align-items-center">
-                                        <span class="drag-handle me-2 text-muted" style="cursor: move;">
-                                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path></svg>
+                            <div class="card card-content" style="margin-bottom: var(--space-4);" data-block-id="<?= $block->id ?>" data-type="<?= $block->type ?>">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--neutral-200);">
+                                    <div style="display: flex; align-items: center; gap: var(--space-2);">
+                                        <span class="drag-handle" style="cursor: grab; color: var(--neutral-500);">
+                                            ☰
                                         </span>
-                                        <span class="badge bg-light text-dark border"><?= ucfirst($block->type) ?></span>
+                                        <span class="badge badge-default"><?= ucfirst($block->type) ?></span>
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-link text-danger delete-block-btn" data-id="<?= $block->id ?>">
-                                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                    <button type="button" class="btn btn-icon btn-ghost delete-block-btn" data-id="<?= $block->id ?>">
+                                        🗑️
                                     </button>
                                 </div>
-                                <div class="card-body p-3">
+                                <div style="padding: var(--space-3);">
                                     <?php if ($block->type === 'text'): ?>
                                         <div class="quill-editor" id="editor-<?= $block->id ?>"><?= $block->content ?></div>
                                     <?php elseif ($block->type === 'video'): ?>
-                                        <div class="input-group mb-2">
-                                            <span class="input-group-text">Video URL</span>
-                                            <input type="text" class="form-control video-url-input" value="<?= e($block->getContent()['url'] ?? '') ?>" placeholder="YouTube or Vimeo URL">
-                                            <button class="btn btn-outline-secondary save-video-btn" type="button">Update</button>
+                                        <div class="form-group" style="margin-bottom: var(--space-4);">
+                                            <label class="form-label">Video URL</label>
+                                            <div style="display: flex; gap: var(--space-2);">
+                                                <input type="text" class="form-input video-url-input" value="<?= e($block->getContent()['url'] ?? '') ?>" placeholder="YouTube or Vimeo URL">
+                                                <button class="btn btn-secondary save-video-btn" type="button">Update</button>
+                                            </div>
                                         </div>
-                                        <div class="ratio ratio-16x9 video-preview bg-light d-flex align-items-center justify-content-center">
+                                        <div style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; background-color: var(--neutral-100); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: var(--neutral-500);">
                                             <?php if (!empty($block->getContent()['url'])): ?>
-                                                <iframe src="<?= e($block->getContent()['url']) ?>" allowfullscreen></iframe>
+                                                <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" src="<?= e($block->getContent()['url']) ?>" allowfullscreen></iframe>
                                             <?php else: ?>
-                                                <span class="text-muted">Enter a URL to preview</span>
+                                                <span>Enter a URL to preview</span>
                                             <?php endif; ?>
                                         </div>
                                     <?php elseif ($block->type === 'image'): ?>
-                                        <div class="image-upload-container text-center p-3 border rounded bg-light">
+                                        <div style="text-align: center; padding: var(--space-4); border: 1px dashed var(--neutral-300); border-radius: var(--radius-lg); background-color: var(--neutral-50);">
                                             <?php $content = $block->getContent(); ?>
                                             <?php if (!empty($content['url'])): ?>
-                                                <img src="<?= e($content['url']) ?>" class="img-fluid mb-2" style="max-height: 300px;">
-                                                <div class="d-block">
-                                                    <button class="btn btn-sm btn-outline-secondary change-image-btn">Change Image</button>
+                                                <img src="<?= e($content['url']) ?>" style="max-height: 300px; max-width: 100%; border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+                                                <div style="display: block;">
+                                                    <button class="btn btn-secondary btn-sm change-image-btn">Change Image</button>
                                                 </div>
                                             <?php else: ?>
                                                 <div class="upload-placeholder">
-                                                    <p class="text-muted mb-2">Upload an image</p>
-                                                    <input type="file" class="form-control image-file-input d-none" accept="image/*">
-                                                    <button class="btn btn-outline-primary upload-image-trigger">Select Image</button>
+                                                    <p class="card-desc" style="margin-bottom: var(--space-2);">Upload an image</p>
+                                                    <input type="file" class="form-input image-file-input" accept="image/*" style="display: none;">
+                                                    <button class="btn btn-primary upload-image-trigger">Select Image</button>
                                                 </div>
                                             <?php endif; ?>
-                                            <input type="file" class="form-control image-file-input d-none" accept="image/*">
+                                            <input type="file" class="form-input image-file-input" accept="image/*" style="display: none;">
                                         </div>
                                     <?php endif; ?>
                                 </div>

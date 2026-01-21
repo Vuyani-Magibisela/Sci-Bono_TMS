@@ -1,438 +1,172 @@
 <?php $layout = 'layouts/main'; ?>
 
-<div class="container py-4">
+<div class="ds-container" style="padding-top: var(--space-8); padding-bottom: var(--space-8);">
     <!-- Welcome Header -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <h1 class="h2 mb-1">Welcome back, <?= e($user['first_name']) ?>!</h1>
-            <p class="text-muted">
-                <?php if ($isAdmin): ?>
-                    Administrator Dashboard - Manage your training platform
-                <?php elseif ($isTrainer): ?>
-                    Trainer Dashboard - Manage your courses and learners
-                <?php else: ?>
-                    Your Learning Dashboard - Track your progress
-                <?php endif; ?>
-            </p>
-        </div>
+    <div style="margin-bottom: var(--space-8);">
+        <h1 class="ds-section-title">Welcome back, <?= e($user['first_name']) ?>!</h1>
+        <p class="ds-section-desc">
+            <?php if ($isAdmin): ?>
+                Administrator Dashboard - Manage your training platform
+            <?php elseif ($isTrainer): ?>
+                Trainer Dashboard - Manage your courses and learners
+            <?php else: ?>
+                Your Learning Dashboard - Track your progress
+            <?php endif; ?>
+        </p>
     </div>
 
     <!-- Statistics Cards -->
-    <div class="row g-4 mb-4">
+    <div class="ds-stat-grid" style="margin-bottom: var(--space-8);">
         <?php if ($isAdmin): ?>
             <!-- Admin Statistics -->
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Total Users</h6>
-                                <h2 class="mb-0"><?= number_format($stats['total_users']) ?></h2>
-                            </div>
-                            <div class="bg-primary bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-users fa-2x text-primary"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['total_users']) ?></div>
+                <div class="stat-label">Total Users</div>
             </div>
-
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Total Courses</h6>
-                                <h2 class="mb-0"><?= number_format($stats['total_courses']) ?></h2>
-                            </div>
-                            <div class="bg-success bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-book fa-2x text-success"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['total_courses']) ?></div>
+                <div class="stat-label">Total Courses</div>
             </div>
-
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Enrollments</h6>
-                                <h2 class="mb-0"><?= number_format($stats['total_enrollments']) ?></h2>
-                            </div>
-                            <div class="bg-info bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-user-graduate fa-2x text-info"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['total_enrollments']) ?></div>
+                <div class="stat-label">Enrollments</div>
             </div>
-
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Active Learners</h6>
-                                <h2 class="mb-0"><?= number_format($stats['active_learners']) ?></h2>
-                            </div>
-                            <div class="bg-warning bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-chart-line fa-2x text-warning"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['active_learners']) ?></div>
+                <div class="stat-label">Active Learners</div>
             </div>
 
         <?php elseif ($isTrainer): ?>
             <!-- Trainer Statistics -->
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">My Courses</h6>
-                                <h2 class="mb-0"><?= number_format($stats['my_courses']) ?></h2>
-                            </div>
-                            <div class="bg-primary bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-book fa-2x text-primary"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['my_courses']) ?></div>
+                <div class="stat-label">My Courses</div>
             </div>
-
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Total Enrollments</h6>
-                                <h2 class="mb-0"><?= number_format($stats['total_enrollments']) ?></h2>
-                            </div>
-                            <div class="bg-success bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-user-graduate fa-2x text-success"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['total_enrollments']) ?></div>
+                <div class="stat-label">Total Enrollments</div>
             </div>
-
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Completion Rate</h6>
-                                <h2 class="mb-0"><?= $stats['completion_rate'] ?>%</h2>
-                            </div>
-                            <div class="bg-info bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-chart-pie fa-2x text-info"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= $stats['completion_rate'] ?>%</div>
+                <div class="stat-label">Completion Rate</div>
             </div>
 
         <?php else: ?>
             <!-- Learner Statistics -->
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Enrolled</h6>
-                                <h2 class="mb-0"><?= number_format($stats['enrolled_courses']) ?></h2>
-                            </div>
-                            <div class="bg-primary bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-book-open fa-2x text-primary"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['enrolled_courses']) ?></div>
+                <div class="stat-label">Enrolled</div>
             </div>
-
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">In Progress</h6>
-                                <h2 class="mb-0"><?= number_format($stats['in_progress']) ?></h2>
-                            </div>
-                            <div class="bg-warning bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-spinner fa-2x text-warning"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['in_progress']) ?></div>
+                <div class="stat-label">In Progress</div>
             </div>
-
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Completed</h6>
-                                <h2 class="mb-0"><?= number_format($stats['completed_courses']) ?></h2>
-                            </div>
-                            <div class="bg-success bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-check-circle fa-2x text-success"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= number_format($stats['completed_courses']) ?></div>
+                <div class="stat-label">Completed</div>
             </div>
-
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="text-muted mb-2">Progress</h6>
-                                <h2 class="mb-0"><?= $stats['completion_rate'] ?>%</h2>
-                            </div>
-                            <div class="bg-info bg-opacity-10 p-3 rounded">
-                                <i class="fas fa-chart-line fa-2x text-info"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="stat-card">
+                <div class="stat-value"><?= $stats['completion_rate'] ?>%</div>
+                <div class="stat-label">Progress</div>
             </div>
         <?php endif; ?>
     </div>
 
-    <div class="row g-4">
-        <!-- Quick Actions -->
-        <div class="col-lg-<?= $isAdmin ? '8' : '12' ?>">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Quick Actions</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <?php if ($isAdmin): ?>
-                            <!-- Admin Actions -->
-                            <div class="col-md-4">
-                                <a href="<?= url('/courses') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-book fa-2x text-primary me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Manage Courses</h6>
-                                            <small class="text-muted">View & edit all courses</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
+    <div style="display: grid; grid-template-columns: <?= $isAdmin ? '1fr 300px' : '1fr' ?>; gap: var(--space-8); padding-bottom: var(--space-8);">
+        <!-- Main Content Area -->
+        <div>
+            <!-- Quick Actions -->
+            <div class="card card-content" style="margin-bottom: var(--space-8);">
+                <h2 class="card-title">Quick Actions</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); margin-top: var(--space-6);">
+                    <?php if ($isAdmin): ?>
+                        <!-- Admin Actions -->
+                        <a href="<?= url('/courses') ?>" class="btn btn-secondary">Manage Courses</a>
+                        <a href="<?= url('/courses/create') ?>" class="btn btn-secondary">Create Course</a>
+                        <a href="<?= url('/admin/users') ?>" class="btn btn-secondary">Manage Users</a>
+                        <a href="<?= url('/admin/enrollments') ?>" class="btn btn-secondary">Enrollments</a>
+                        <a href="<?= url('/admin/reports') ?>" class="btn btn-secondary">Reports</a>
+                        <a href="<?= url('/admin/dev_status') ?>" class="btn btn-secondary">Dev Status</a>
 
-                            <div class="col-md-4">
-                                <a href="<?= url('/courses/create') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-plus-circle fa-2x text-success me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Create Course</h6>
-                                            <small class="text-muted">Add new training course</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
+                    <?php elseif ($isTrainer): ?>
+                        <!-- Trainer Actions -->
+                        <a href="<?= url('/courses') ?>" class="btn btn-secondary">My Courses</a>
+                        <a href="<?= url('/courses/create') ?>" class="btn btn-secondary">Create Course</a>
+                        <a href="<?= url('/trainer/students') ?>" class="btn btn-secondary">My Students</a>
 
-                            <div class="col-md-4">
-                                <a href="<?= url('/admin/users') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-users fa-2x text-info me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Manage Users</h6>
-                                            <small class="text-muted">User management</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <div class="col-md-4">
-                                <a href="<?= url('/admin/enrollments') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-user-graduate fa-2x text-warning me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Enrollments</h6>
-                                            <small class="text-muted">Manage enrollments</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <div class="col-md-4">
-                                <a href="<?= url('/admin/reports') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-chart-bar fa-2x text-danger me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Reports</h6>
-                                            <small class="text-muted">Analytics & insights</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <div class="col-md-4">
-                                <a href="<?= url('/admin/dev_status') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-cog fa-2x text-secondary me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Dev Status</h6>
-                                            <small class="text-muted">System information</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                        <?php elseif ($isTrainer): ?>
-                            <!-- Trainer Actions -->
-                            <div class="col-md-4">
-                                <a href="<?= url('/courses') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-book fa-2x text-primary me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">My Courses</h6>
-                                            <small class="text-muted">Manage your courses</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <div class="col-md-4">
-                                <a href="<?= url('/courses/create') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-plus-circle fa-2x text-success me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Create Course</h6>
-                                            <small class="text-muted">Add new course</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <div class="col-md-4">
-                                <a href="<?= url('/trainer/students') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-user-graduate fa-2x text-info me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">My Students</h6>
-                                            <small class="text-muted">View enrolled learners</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                        <?php else: ?>
-                            <!-- Learner Actions -->
-                            <div class="col-md-6">
-                                <a href="<?= url('/courses') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-book-open fa-2x text-primary me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">Browse Courses</h6>
-                                            <small class="text-muted">Discover new learning</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <div class="col-md-6">
-                                <a href="<?= url('/enrollments/my-courses') ?>" class="text-decoration-none">
-                                    <div class="d-flex align-items-center p-3 bg-light rounded hover-shadow">
-                                        <i class="fas fa-graduation-cap fa-2x text-success me-3"></i>
-                                        <div>
-                                            <h6 class="mb-0">My Learning</h6>
-                                            <small class="text-muted">Continue your courses</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        <?php endif; ?>
-                    </div>
+                    <?php else: ?>
+                        <!-- Learner Actions -->
+                        <a href="<?= url('/courses') ?>" class="btn btn-primary">Browse Courses</a>
+                        <a href="<?= url('/enrollments/my-courses') ?>" class="btn btn-secondary">My Learning</a>
+                    <?php endif; ?>
                 </div>
             </div>
 
             <!-- Recent Courses (Admin/Trainer only) -->
             <?php if (($isAdmin || $isTrainer) && !empty($recentCourses)): ?>
-                <div class="card shadow-sm border-0 mt-4">
-                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Recent Courses</h5>
-                        <a href="<?= url('/courses') ?>" class="btn btn-sm btn-outline-primary">View All</a>
+                <div class="card card-content" style="margin-bottom: var(--space-8);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                        <h2 class="card-title">Recent Courses</h2>
+                        <a href="<?= url('/courses') ?>" class="btn btn-sm btn-secondary">View All</a>
                     </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Course</th>
-                                        <th>Category</th>
-                                        <th>Status</th>
-                                        <th>Created</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($recentCourses as $course): ?>
-                                        <tr>
-                                            <td>
-                                                <strong><?= e($course['title']) ?></strong>
-                                            </td>
-                                            <td><?= e($course['category_name'] ?? 'N/A') ?></td>
-                                            <td>
-                                                <span class="badge bg-<?= $course['status'] === 'published' ? 'success' : ($course['status'] === 'draft' ? 'warning' : 'secondary') ?>">
-                                                    <?= ucfirst(e($course['status'])) ?>
-                                                </span>
-                                            </td>
-                                            <td><?= date('M d, Y', strtotime($course['created_at'])) ?></td>
-                                            <td>
-                                                <a href="<?= url('/courses/' . $course['id']) ?>" class="btn btn-sm btn-outline-primary" title="View">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                                <a href="<?= url('/courses/' . $course['id'] . '/edit') ?>" class="btn btn-sm btn-outline-secondary" title="Edit">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                    <table class="ds-table">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($recentCourses as $course): ?>
+                                <tr>
+                                    <td><strong><?= e($course['title']) ?></strong></td>
+                                    <td><?= e($course['category_name'] ?? 'N/A') ?></td>
+                                    <td>
+                                        <span class="badge badge-<?= $course['status'] === 'published' ? 'success' : ($course['status'] === 'draft' ? 'warning' : 'default') ?>">
+                                            <?= ucfirst(e($course['status'])) ?>
+                                        </span>
+                                    </td>
+                                    <td><?= date('M d, Y', strtotime($course['created_at'])) ?></td>
+                                    <td>
+                                        <a href="<?= url('/courses/' . $course['id']) ?>" class="btn btn-icon btn-ghost" title="View">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </a>
+                                        <a href="<?= url('/courses/' . $course['id'] . '/edit') ?>" class="btn btn-icon btn-ghost" title="Edit">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 </div>
             <?php endif; ?>
 
             <!-- My Enrollments (Learner) -->
             <?php if (!$isAdmin && !$isTrainer && !empty($myEnrollments)): ?>
-                <div class="card shadow-sm border-0 mt-4">
-                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">My Courses</h5>
-                        <a href="<?= url('/enrollments/my-courses') ?>" class="btn btn-sm btn-outline-primary">View All</a>
+                <div class="card card-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                        <h2 class="card-title">My Courses</h2>
+                        <a href="<?= url('/enrollments/my-courses') ?>" class="btn btn-sm btn-secondary">View All</a>
                     </div>
-                    <div class="card-body">
-                        <div class="list-group list-group-flush">
-                            <?php foreach ($myEnrollments as $enrollment): ?>
-                                <div class="list-group-item px-0">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div class="flex-grow-1">
-                                            <h6 class="mb-1"><?= e($enrollment['course_title']) ?></h6>
-                                            <div class="progress" style="height: 6px;">
-                                                <div class="progress-bar" role="progressbar"
-                                                     style="width: <?= $enrollment['progress_percentage'] ?? 0 ?>%"
-                                                     aria-valuenow="<?= $enrollment['progress_percentage'] ?? 0 ?>"
-                                                     aria-valuemin="0" aria-valuemax="100">
-                                                </div>
-                                            </div>
-                                            <small class="text-muted"><?= $enrollment['progress_percentage'] ?? 0 ?>% complete</small>
-                                        </div>
-                                        <a href="<?= url('/learn/course/' . $enrollment['course_id']) ?>" class="btn btn-sm btn-primary ms-3">
-                                            Continue
-                                        </a>
+                    <div>
+                        <?php foreach ($myEnrollments as $enrollment): ?>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) 0; border-bottom: 1px solid var(--neutral-200);">
+                                <div>
+                                    <h3 style="font-size: var(--text-lg); font-weight: var(--font-semibold);"><?= e($enrollment['course_title']) ?></h3>
+                                    <div class="progress-bar" style="margin-top: var(--space-2);">
+                                        <div class="progress-fill" style="width: <?= $enrollment['progress_percentage'] ?? 0 ?>%;"></div>
                                     </div>
+                                    <p style="font-size: var(--text-sm); color: var(--neutral-600); margin-top: var(--space-1);"><?= $enrollment['progress_percentage'] ?? 0 ?>% complete</p>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
+                                <a href="<?= url('/learn/course/' . $enrollment['course_id']) ?>" class="btn btn-sm btn-primary">
+                                    Continue
+                                </a>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 </div>
             <?php endif; ?>
@@ -440,51 +174,35 @@
 
         <!-- Admin Sidebar -->
         <?php if ($isAdmin): ?>
-            <div class="col-lg-4">
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">System Status</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted">Platform</span>
-                                <span class="badge bg-success">Online</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted">Version</span>
-                                <span class="text-dark">1.4.0</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted">Sprint</span>
-                                <span class="text-dark">Sprint 4 Complete</span>
-                            </div>
+            <div>
+                <div class="card card-content" style="margin-bottom: var(--space-8);">
+                    <h2 class="card-title" style="margin-bottom: var(--space-6);">System Status</h2>
+                    <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--neutral-600);">Platform</span>
+                            <span class="badge badge-success">Online</span>
                         </div>
-                        <a href="<?= url('/admin/dev_status') ?>" class="btn btn-outline-secondary w-100">
-                            View Full Status
-                        </a>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--neutral-600);">Version</span>
+                            <span style="font-weight: var(--font-semibold);">1.4.0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--neutral-600);">Sprint</span>
+                            <span style="font-weight: var(--font-semibold);">Sprint 4 Complete</span>
+                        </div>
                     </div>
+                    <a href="<?= url('/admin/dev_status') ?>" class="btn btn-secondary" style="width: 100%; margin-top: var(--space-6);">
+                        View Full Status
+                    </a>
                 </div>
 
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">Admin Tools</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="d-grid gap-2">
-                            <a href="<?= url('/admin/settings') ?>" class="btn btn-outline-primary text-start">
-                                <i class="fas fa-cog me-2"></i>Settings
-                            </a>
-                            <a href="<?= url('/admin/categories') ?>" class="btn btn-outline-primary text-start">
-                                <i class="fas fa-folder me-2"></i>Categories
-                            </a>
-                            <a href="<?= url('/admin/logs') ?>" class="btn btn-outline-primary text-start">
-                                <i class="fas fa-file-alt me-2"></i>System Logs
-                            </a>
-                            <a href="<?= url('/admin/backup') ?>" class="btn btn-outline-primary text-start">
-                                <i class="fas fa-database me-2"></i>Backup
-                            </a>
-                        </div>
+                <div class="card card-content">
+                    <h2 class="card-title" style="margin-bottom: var(--space-6);">Admin Tools</h2>
+                    <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                        <a href="<?= url('/admin/settings') ?>" class="btn btn-secondary">Settings</a>
+                        <a href="<?= url('/admin/categories') ?>" class="btn btn-secondary">Categories</a>
+                        <a href="<?= url('/admin/logs') ?>" class="btn btn-secondary">System Logs</a>
+                        <a href="<?= url('/admin/backup') ?>" class="btn btn-secondary">Backup</a>
                     </div>
                 </div>
             </div>
@@ -493,13 +211,22 @@
 </div>
 
 <style>
-.hover-shadow {
-    transition: all 0.3s ease;
-    cursor: pointer;
+.ds-table {
+    width: 100%;
+    border-collapse: collapse;
 }
-
-.hover-shadow:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    transform: translateY(-2px);
+.ds-table th, .ds-table td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border-bottom: 1px solid var(--neutral-200);
+}
+.ds-table th {
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    color: var(--neutral-600);
+    background-color: var(--neutral-50);
+}
+.ds-table tbody tr:hover {
+    background-color: var(--neutral-100);
 }
 </style>

@@ -7,192 +7,147 @@ $layout = 'layouts/main';
 
 <div class="container-fluid py-4">
     <!-- Page Header -->
-    <div class="mb-4">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/admin/reports">Reports</a></li>
-                <li class="breadcrumb-item active">User Activity</li>
-            </ol>
-        </nav>
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h1 class="h3 mb-0">User Activity Report</h1>
-                <p class="text-muted mb-0">Registration trends and user engagement metrics</p>
-            </div>
-            <div>
-                <a href="/admin/reports/export?type=users" class="btn btn-primary">
-                    <i class="bi bi-download"></i> Export CSV
-                </a>
-            </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8);">
+        <div>
+            <h1 class="ds-section-title">User Activity Report</h1>
+            <p class="ds-section-desc">Registration trends and user engagement metrics</p>
+        </div>
+        <div>
+            <a href="/admin/reports/export?type=users" class="btn btn-primary">
+                📥 Export CSV
+            </a>
         </div>
     </div>
 
     <!-- Date Range Filter -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="GET" action="/admin/reports/user-activity" class="row g-3">
-                <div class="col-md-4">
-                    <label for="start_date" class="form-label">Start Date</label>
-                    <input type="date"
-                           class="form-control"
-                           id="start_date"
-                           name="start_date"
-                           value="<?= htmlspecialchars($start_date) ?>">
-                </div>
-                <div class="col-md-4">
-                    <label for="end_date" class="form-label">End Date</label>
-                    <input type="date"
-                           class="form-control"
-                           id="end_date"
-                           name="end_date"
-                           value="<?= htmlspecialchars($end_date) ?>">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">&nbsp;</label>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-funnel"></i> Apply Filter
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
+    <div class="card card-content" style="margin-bottom: var(--space-8);">
+        <form method="GET" action="<?= url('/admin/reports/user-activity') ?>" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-4);">
+            <div class="form-group">
+                <label for="start_date" class="form-label">Start Date</label>
+                <input type="date"
+                       class="form-input"
+                       id="start_date"
+                       name="start_date"
+                       value="<?= htmlspecialchars($start_date) ?>">
+            </div>
+            <div class="form-group">
+                <label for="end_date" class="form-label">End Date</label>
+                <input type="date"
+                       class="form-input"
+                       id="end_date"
+                       name="end_date"
+                       value="<?= htmlspecialchars($end_date) ?>">
+            </div>
+            <div class="form-group" style="align-self: flex-end;">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    🔍 Apply Filter
+                </button>
+            </div>
+        </form>
     </div>
 
     <!-- Summary Cards -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6 class="text-muted mb-2">New Registrations</h6>
-                    <h3 class="mb-0"><?= count($registrations) > 0 ? array_sum(array_column($registrations, 'count')) : 0 ?></h3>
-                    <small class="text-muted">During selected period</small>
-                </div>
-            </div>
+    <div class="ds-stat-grid" style="margin-bottom: var(--space-8);">
+        <div class="stat-card">
+            <div class="stat-label">New Registrations</div>
+            <div class="stat-value"><?= count($registrations) > 0 ? array_sum(array_column($registrations, 'count')) : 0 ?></div>
+            <small class="card-desc">During selected period</small>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6 class="text-muted mb-2">Users by Role</h6>
-                    <h3 class="mb-0"><?= count($users_by_role) ?></h3>
-                    <small class="text-muted">Different user roles</small>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-label">Users by Role</div>
+            <div class="stat-value"><?= count($users_by_role) ?></div>
+            <small class="card-desc">Different user roles</small>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6 class="text-muted mb-2">Avg Daily Registrations</h6>
-                    <h3 class="mb-0">
-                        <?php
-                        $totalDays = max(1, count($registrations));
-                        $totalReg = count($registrations) > 0 ? array_sum(array_column($registrations, 'count')) : 0;
-                        echo round($totalReg / $totalDays, 1);
-                        ?>
-                    </h3>
-                    <small class="text-muted">Per day in period</small>
-                </div>
+        <div class="stat-card">
+            <div class="stat-label">Avg Daily Registrations</div>
+            <div class="stat-value">
+                <?php
+                $totalDays = max(1, count($registrations));
+                $totalReg = count($registrations) > 0 ? array_sum(array_column($registrations, 'count')) : 0;
+                echo round($totalReg / $totalDays, 1);
+                ?>
             </div>
+            <small class="card-desc">Per day in period</small>
         </div>
     </div>
 
     <!-- User Registration Trend Chart -->
-    <div class="row g-4 mb-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-graph-up"></i> User Registration Trend
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <?php if (!empty($registrations)): ?>
-                        <canvas id="registrationChart" height="80"></canvas>
-                    <?php else: ?>
-                        <div class="text-center py-5 text-muted">
-                            <i class="bi bi-graph-up" style="font-size: 3rem;"></i>
-                            <p class="mt-3">No registration data for selected period</p>
-                        </div>
-                    <?php endif; ?>
-                </div>
+    <div class="card card-content" style="margin-bottom: var(--space-8);">
+        <h5 class="card-title" style="margin-bottom: var(--space-4);">
+            📈 User Registration Trend
+        </h5>
+        <?php if (!empty($registrations)): ?>
+            <canvas id="registrationChart" height="80"></canvas>
+        <?php else: ?>
+            <div style="text-align: center; padding: var(--space-8); color: var(--neutral-600);">
+                <span style="font-size: var(--text-5xl); color: var(--neutral-400);">📈</span>
+                <p style="margin-top: var(--space-4);">No registration data for selected period</p>
             </div>
-        </div>
+        <?php endif; ?>
     </div>
 
     <!-- Users by Role -->
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-pie-chart"></i> Users by Role
-                    </h5>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8);">
+        <div class="card card-content">
+            <h5 class="card-title" style="margin-bottom: var(--space-4);">
+                📊 Users by Role
+            </h5>
+            <?php if (!empty($users_by_role)): ?>
+                <canvas id="roleChart" height="200"></canvas>
+            <?php else: ?>
+                <div style="text-align: center; padding: var(--space-6); color: var(--neutral-600);">
+                    <p>No user data available</p>
                 </div>
-                <div class="card-body">
-                    <?php if (!empty($users_by_role)): ?>
-                        <canvas id="roleChart" height="200"></canvas>
-                    <?php else: ?>
-                        <div class="text-center py-4 text-muted">
-                            <p>No user data available</p>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
+            <?php endif; ?>
         </div>
 
         <!-- Role Distribution Table -->
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-table"></i> Role Distribution
-                    </h5>
+        <div class="card card-content">
+            <h5 class="card-title" style="margin-bottom: var(--space-4);">
+                📋 Role Distribution
+            </h5>
+            <?php if (!empty($users_by_role)): ?>
+                <div class="table-responsive">
+                    <table class="ds-table">
+                        <thead>
+                            <tr>
+                                <th>Role</th>
+                                <th style="text-align: right;">User Count</th>
+                                <th style="text-align: right;">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php
+                            $totalUsers = array_sum(array_column($users_by_role, 'user_count'));
+                            foreach ($users_by_role as $role):
+                            ?>
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-default">
+                                            <?= htmlspecialchars(ucwords(str_replace('_', ' ', $role['role_name'] ?? 'Unknown'))) ?>
+                                        </span>
+                                    </td>
+                                    <td style="text-align: right;"><?= $role['user_count'] ?></td>
+                                    <td style="text-align: right;">
+                                        <?= $totalUsers > 0 ? round(($role['user_count'] / $totalUsers) * 100, 1) : 0 ?>%
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                        <tfoot style="background-color: var(--neutral-100); font-weight: var(--font-semibold);">
+                            <tr>
+                                <th>Total</th>
+                                <th style="text-align: right;"><?= $totalUsers ?></th>
+                                <th style="text-align: right;">100%</th>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
-                <div class="card-body">
-                    <?php if (!empty($users_by_role)): ?>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Role</th>
-                                        <th class="text-end">User Count</th>
-                                        <th class="text-end">Percentage</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php
-                                    $totalUsers = array_sum(array_column($users_by_role, 'user_count'));
-                                    foreach ($users_by_role as $role):
-                                    ?>
-                                        <tr>
-                                            <td>
-                                                <span class="badge bg-secondary">
-                                                    <?= htmlspecialchars(ucwords(str_replace('_', ' ', $role['role_name'] ?? 'Unknown'))) ?>
-                                                </span>
-                                            </td>
-                                            <td class="text-end"><?= $role['user_count'] ?></td>
-                                            <td class="text-end">
-                                                <?= $totalUsers > 0 ? round(($role['user_count'] / $totalUsers) * 100, 1) : 0 ?>%
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                                <tfoot>
-                                    <tr class="table-active">
-                                        <th>Total</th>
-                                        <th class="text-end"><?= $totalUsers ?></th>
-                                        <th class="text-end">100%</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    <?php else: ?>
-                        <div class="text-center py-4 text-muted">
-                            <p>No role data available</p>
-                        </div>
-                    <?php endif; ?>
+            <?php else: ?>
+                <div style="text-align: center; padding: var(--space-6); color: var(--neutral-600);">
+                    <p>No role data available</p>
                 </div>
-            </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>

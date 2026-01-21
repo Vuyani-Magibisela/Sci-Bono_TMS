@@ -263,7 +263,7 @@
                 </p>
             </div>
             <div class="modal-footer">
-                <form id="unenrollForm" method="POST" action="/enrollments/unenroll">
+                <form id="unenrollForm" method="POST" action="<?= url('/enrollments/unenroll') ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="course_id" id="unenrollCourseId">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>

@@ -14,46 +14,44 @@ $canEdit = !in_array($session['status'], ['completed', 'cancelled']);
 $isRecurringChild = !empty($session['parent_session_id']);
 ?>
 
-<div class="container-fluid py-4">
+<div class="ds-container" style="padding-top: var(--space-8); padding-bottom: var(--space-8);">
     <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/sessions">Sessions</a></li>
-            <li class="breadcrumb-item"><a href="/sessions/<?= $session['id'] ?>"><?= htmlspecialchars($session['title']) ?></a></li>
-            <li class="breadcrumb-item active" aria-current="page">Edit</li>
-        </ol>
-    </nav>
+    <div style="font-size: var(--text-sm); color: var(--neutral-500); margin-bottom: var(--space-4);">
+        <a href="/sessions" style="color: var(--primary-blue); text-decoration: none;">Sessions</a>
+        <span>/</span>
+        <a href="/sessions/<?= $session['id'] ?>" style="color: var(--primary-blue); text-decoration: none;"><?= htmlspecialchars($session['title']) ?></a>
+        <span>/</span>
+        <span>Edit</span>
+    </div>
 
     <!-- Page Header -->
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <h1 class="h3 mb-2">Edit Training Session</h1>
-            <p class="text-muted">Update session details and delivery information</p>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-8);">
+        <div>
+            <h1 class="ds-section-title" style="margin-bottom: var(--space-2);">Edit Training Session</h1>
+            <p class="ds-section-desc">Update session details and delivery information</p>
             <?php if ($isRecurringChild): ?>
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle me-2"></i>
-                    This is part of a recurring series. Changes made here only affect this occurrence.
+                <div class="card card-content" style="background-color: var(--neutral-100); border-left: 4px solid var(--primary-blue); margin-top: var(--space-4);">
+                    <p class="card-desc">
+                        ℹ️ This is part of a recurring series. Changes made here only affect this occurrence.
+                    </p>
                 </div>
             <?php endif; ?>
         </div>
-        <div class="col-md-4 text-md-end">
-            <a href="/sessions/<?= $session['id'] ?>" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to Session
-            </a>
-        </div>
+        <a href="/sessions/<?= $session['id'] ?>" class="btn btn-secondary">
+            ← Back to Session
+        </a>
     </div>
 
     <?php if (!$canEdit): ?>
-        <div class="alert alert-warning">
-            <i class="bi bi-exclamation-triangle me-2"></i>
-            <strong>Warning:</strong> This session cannot be edited because it is <?= $session['status'] ?>.
+        <div class="card card-content" style="background-color: var(--secondary-warm); color: var(--neutral-900); margin-bottom: var(--space-8);">
+            ⚠️ <strong>Warning:</strong> This session cannot be edited because it is <?= $session['status'] ?>.
         </div>
     <?php endif; ?>
 
     <div class="row">
         <!-- Main Form -->
         <div class="col-lg-8">
-            <form id="sessionForm" method="POST" action="/sessions/<?= $session['id'] ?>/update"
+            <form id="sessionForm" method="POST" action="<?= url('/sessions/' . $session['id'] . '/update') ?>"
                   class="needs-validation" novalidate <?= !$canEdit ? 'disabled' : '' ?>>
 
                 <!-- Basic Information Card -->

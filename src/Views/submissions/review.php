@@ -9,48 +9,47 @@ $showCorrect = !empty($assessment['show_correct_answers']);
 
 <?php ob_start(); ?>
 
-<div class="container py-4">
+<div class="ds-container" style="padding-top: var(--space-8); padding-bottom: var(--space-8);">
     <!-- Results Header -->
-    <div class="card mb-4">
-        <div class="card-body text-center">
-            <h2><?= htmlspecialchars($assessment['title']) ?></h2>
-            <p class="text-muted"><?= htmlspecialchars($assessment['course_title'] ?? '') ?></p>
+    <div class="card card-content" style="margin-bottom: var(--space-8);">
+        <div style="text-align: center;">
+            <h2 class="ds-section-title"><?= htmlspecialchars($assessment['title']) ?></h2>
+            <p class="ds-section-desc"><?= htmlspecialchars($assessment['course_title'] ?? '') ?></p>
 
             <?php if ($submission['status'] === 'graded' || $submission['status'] === 'returned'): ?>
-                <div class="row justify-content-center mt-4">
-                    <div class="col-md-8">
-                        <div class="score-display p-4 bg-light rounded">
-                            <h1 class="display-3 mb-0">
-                                <?= number_format($submission['percentage'], 1) ?>%
-                            </h1>
-                            <p class="lead">
-                                <?= $submission['score_earned'] ?> / <?= $submission['total_points'] ?> points
-                            </p>
-                            <?php if ($submission['passed']): ?>
-                                <span class="badge bg-success fs-5">PASSED</span>
-                            <?php else: ?>
-                                <span class="badge bg-danger fs-5">NOT PASSED</span>
-                            <?php endif; ?>
-                        </div>
+                <div style="margin-top: var(--space-6);">
+                    <div class="card card-content" style="padding: var(--space-6); background-color: var(--neutral-50);">
+                        <h1 style="font-size: var(--text-5xl); font-weight: var(--font-extrabold); margin-bottom: var(--space-2);">
+                            <?= number_format($submission['percentage'], 1) ?>%
+                        </h1>
+                        <p style="font-size: var(--text-lg); margin-bottom: var(--space-3);">
+                            <?= $submission['score_earned'] ?> / <?= $submission['total_points'] ?> points
+                        </p>
+                        <?php if ($submission['passed']): ?>
+                            <span class="badge badge-success" style="font-size: var(--text-xl);">PASSED</span>
+                        <?php else: ?>
+                            <span class="badge badge-error" style="font-size: var(--text-xl);">NOT PASSED</span>
+                        <?php endif; ?>
+                    </div>
 
-                        <div class="mt-3">
-                            <small class="text-muted">
-                                Submitted: <?= date('F j, Y g:i A', strtotime($submission['submitted_at'])) ?>
+                    <div style="margin-top: var(--space-4);">
+                        <small class="card-desc">
+                            Submitted: <?= date('F j, Y g:i A', strtotime($submission['submitted_at'])) ?>
+                        </small>
+                        <?php if (!empty($submission['time_spent_seconds'])): ?>
+                            <br>
+                            <small class="card-desc">
+                                Time Taken: <?= gmdate('H:i:s', $submission['time_spent_seconds']) ?>
                             </small>
-                            <?php if (!empty($submission['time_spent_seconds'])): ?>
-                                <br>
-                                <small class="text-muted">
-                                    Time Taken: <?= gmdate('H:i:s', $submission['time_spent_seconds']) ?>
-                                </small>
-                            <?php endif; ?>
-                        </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php else: ?>
-                <div class="alert alert-info mt-4">
-                    <i class="bi bi-clock-history"></i>
-                    Your submission has been received and is being graded.
-                    You will be notified when your results are available.
+                <div class="card card-content" style="background-color: var(--neutral-100); border-left: 4px solid var(--primary-blue); margin-top: var(--space-6);">
+                    <p class="card-desc">
+                        ℹ️ Your submission has been received and is being graded.
+                        You will be notified when your results are available.
+                    </p>
                 </div>
             <?php endif; ?>
         </div>
@@ -58,38 +57,38 @@ $showCorrect = !empty($assessment['show_correct_answers']);
 
     <!-- Question-by-Question Review -->
     <?php if ($submission['status'] === 'graded' || $submission['status'] === 'returned'): ?>
-        <h4 class="mb-3">Detailed Review</h4>
+        <h4 class="ds-section-title" style="margin-bottom: var(--space-6);">Detailed Review</h4>
 
         <?php foreach ($answers as $index => $answer): ?>
-            <div class="card mb-3">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">Question <?= $index + 1 ?></h6>
+            <div class="card card-content" style="margin-bottom: var(--space-4);">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--neutral-200);">
+                    <h6 class="card-title">Question <?= $index + 1 ?></h6>
                     <div>
                         <?php if ($answer['is_correct']): ?>
-                            <span class="badge bg-success">
-                                <i class="bi bi-check-circle"></i> Correct
+                            <span class="badge badge-success">
+                                ✅ Correct
                             </span>
                         <?php else: ?>
-                            <span class="badge bg-danger">
-                                <i class="bi bi-x-circle"></i> Incorrect
+                            <span class="badge badge-error">
+                                ❌ Incorrect
                             </span>
                         <?php endif; ?>
-                        <span class="badge bg-secondary ms-2">
+                        <span class="badge badge-default" style="margin-left: var(--space-2);">
                             <?= $answer['points_earned'] ?> / <?= $answer['question_points'] ?> pts
                         </span>
                     </div>
                 </div>
                 <div class="card-body">
                     <!-- Question Text -->
-                    <div class="mb-3">
+                    <div style="margin-bottom: var(--space-4);">
                         <strong>Question:</strong>
-                        <div><?= $answer['question_text'] ?></div>
+                        <p class="card-desc"><?= $answer['question_text'] ?></p>
                     </div>
 
                     <!-- Student Answer -->
-                    <div class="mb-3">
+                    <div style="margin-bottom: var(--space-4);">
                         <strong>Your Answer:</strong>
-                        <div class="p-2 bg-light rounded">
+                        <div class="card card-content" style="background-color: var(--neutral-50); padding: var(--space-3); margin-top: var(--space-2);">
                             <?php
                             switch ($answer['question_type']):
                                 case 'multiple_choice':
@@ -99,10 +98,10 @@ $showCorrect = !empty($assessment['show_correct_answers']);
                                     foreach ($answer['options'] as $option):
                                         if (in_array($option['id'], $selectedIds)):
                                             ?>
-                                            <div>
+                                            <div class="card-desc">
                                                 <?= htmlspecialchars($option['option_text']) ?>
                                                 <?php if ($showCorrect && $option['is_correct']): ?>
-                                                    <i class="bi bi-check-circle text-success"></i>
+                                                    ✅
                                                 <?php endif; ?>
                                             </div>
                                             <?php
@@ -119,12 +118,12 @@ $showCorrect = !empty($assessment['show_correct_answers']);
                                 case 'file_upload':
                                     if (!empty($answer['uploaded_file_path'])):
                                         ?>
-                                        <a href="/<?= htmlspecialchars($answer['uploaded_file_path']) ?>" target="_blank">
-                                            <i class="bi bi-file-earmark"></i> View Uploaded File
+                                        <a href="/<?= htmlspecialchars($answer['uploaded_file_path']) ?>" target="_blank" style="color: var(--primary-blue); text-decoration: none;">
+                                            📄 View Uploaded File
                                         </a>
                                         <?php
                                     else:
-                                        echo 'No file uploaded';
+                                        echo '<span class="card-desc">No file uploaded</span>';
                                     endif;
                                     break;
 
@@ -140,7 +139,7 @@ $showCorrect = !empty($assessment['show_correct_answers']);
                                             }
                                             if ($leftOption && $rightOption):
                                                 ?>
-                                                <div>
+                                                <div class="card-desc">
                                                     <?= htmlspecialchars($leftOption['option_text']) ?>
                                                     →
                                                     <?= htmlspecialchars($rightOption['option_text']) ?>
@@ -157,13 +156,13 @@ $showCorrect = !empty($assessment['show_correct_answers']);
 
                     <!-- Correct Answer (if shown) -->
                     <?php if ($showCorrect && !$answer['is_correct']): ?>
-                        <div class="mb-3">
-                            <strong class="text-success">Correct Answer:</strong>
-                            <div class="p-2 bg-success bg-opacity-10 rounded">
+                        <div style="margin-bottom: var(--space-4);">
+                            <strong class="card-desc" style="color: var(--secondary-green);">Correct Answer:</strong>
+                            <div class="card card-content" style="background-color: var(--neutral-50); padding: var(--space-3); margin-top: var(--space-2);">
                                 <?php
                                 foreach ($answer['options'] as $option):
                                     if ($option['is_correct']):
-                                        echo '<div>' . htmlspecialchars($option['option_text']) . '</div>';
+                                        echo '<div class="card-desc">' . htmlspecialchars($option['option_text']) . '</div>';
                                     endif;
                                 endforeach;
                                 ?>
@@ -173,17 +172,17 @@ $showCorrect = !empty($assessment['show_correct_answers']);
 
                     <!-- Explanation -->
                     <?php if (!empty($answer['explanation'])): ?>
-                        <div class="alert alert-info mb-0">
-                            <strong>Explanation:</strong>
-                            <div><?= $answer['explanation'] ?></div>
+                        <div class="card card-content" style="background-color: var(--neutral-100); border-left: 4px solid var(--primary-blue); margin-bottom: var(--space-4);">
+                            <strong class="card-desc">Explanation:</strong>
+                            <p class="card-desc"><?= $answer['explanation'] ?></p>
                         </div>
                     <?php endif; ?>
 
                     <!-- Instructor Feedback -->
                     <?php if (!empty($answer['instructor_feedback'])): ?>
-                        <div class="alert alert-warning mb-0">
-                            <strong>Instructor Feedback:</strong>
-                            <div><?= htmlspecialchars($answer['instructor_feedback']) ?></div>
+                        <div class="card card-content" style="background-color: var(--secondary-warm); color: var(--neutral-900); border-left: 4px solid var(--secondary-warm);">
+                            <strong class="card-desc">Instructor Feedback:</strong>
+                            <p class="card-desc"><?= htmlspecialchars($answer['instructor_feedback']) ?></p>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -191,7 +190,7 @@ $showCorrect = !empty($assessment['show_correct_answers']);
         <?php endforeach; ?>
     <?php endif; ?>
 
-    <div class="text-center mt-4">
+    <div style="text-align: center; margin-top: var(--space-8);">
         <a href="/dashboard" class="btn btn-primary">Return to Dashboard</a>
     </div>
 </div>

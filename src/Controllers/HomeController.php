@@ -23,7 +23,7 @@ class HomeController extends Controller
             'environment' => config('app.env', 'production'),
         ];
 
-        $this->view('home/index', $data);
+        $this->view('home/index', $data, null);
     }
 
     /**

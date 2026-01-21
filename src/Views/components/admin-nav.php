@@ -5,89 +5,75 @@
  */
 ?>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="<?= url('/dashboard') ?>">
+<nav class="nav-dark-demo" style="margin-bottom: var(--space-8);">
+    <div class="ds-container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a class="nav-logo" href="<?= url('/dashboard') ?>">
             <strong>Sci-Bono TMS</strong> Admin
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
-            <span class="navbar-toggler-icon"></span>
+        <!-- Toggler for mobile (if needed, this would require JS to function) -->
+        <button class="btn btn-icon btn-ghost" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation" style="display: none;">
+            ☰
         </button>
 
-        <div class="collapse navbar-collapse" id="adminNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= url('/dashboard') ?>">
-                        <i class="bi bi-speedometer2"></i> Dashboard
+        <div style="display: flex; gap: var(--space-2);" id="adminNavbar">
+            <ul class="nav-menu">
+                <li>
+                    <a class="nav-item" href="<?= url('/dashboard') ?>">
+                        📊 Dashboard
                     </a>
                 </li>
 
                 <?php if (auth()->hasRole(['super_admin', 'admin'])): ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= url('/admin/users') ?>">
-                            <i class="bi bi-people"></i> Users
+                    <li>
+                        <a class="nav-item" href="<?= url('/admin/users') ?>">
+                            🧑‍💻 Users
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= url('/admin/organizations') ?>">
-                            <i class="bi bi-building"></i> Organizations
+                    <li>
+                        <a class="nav-item" href="<?= url('/admin/organizations') ?>">
+                            🏢 Organizations
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= url('/admin/reports') ?>">
-                            <i class="bi bi-graph-up"></i> Reports
+                    <li>
+                        <a class="nav-item" href="<?= url('/admin/reports') ?>">
+                            📈 Reports
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= url('/admin/system-health') ?>">
-                            <i class="bi bi-heart-pulse"></i> System Health
+                    <li>
+                        <a class="nav-item" href="<?= url('/admin/system-health') ?>">
+                            ❤️ System Health
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= url('/admin/dev-status') ?>">
-                            <i class="bi bi-info-circle"></i> Dev Status
+                    <li>
+                        <a class="nav-item" href="<?= url('/admin/dev-status') ?>">
+                            ℹ️ Dev Status
                         </a>
                     </li>
                 <?php endif; ?>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= url('/courses') ?>">
-                        <i class="bi bi-book"></i> Courses
+                <li>
+                    <a class="nav-item" href="<?= url('/courses') ?>">
+                        📚 Courses
                     </a>
                 </li>
             </ul>
 
             <!-- User Info & Logout -->
-            <div class="d-flex align-items-center">
-                <span class="text-light me-3">
-                    <i class="bi bi-person-circle"></i>
+            <div style="display: flex; align-items: center; gap: var(--space-3); color: var(--neutral-300);">
+                <span>
+                    👤
                     <?= e(auth()->user()['first_name'] ?? 'User') ?>
                     <?= e(auth()->user()['last_name'] ?? '') ?>
                 </span>
 
-                <form method="POST" action="<?= url('/auth/logout') ?>" class="d-inline">
+                <form method="POST" action="<?= url('/auth/logout') ?>" style="display: inline;">
                     <?= csrf_field() ?>
-                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                        <i class="bi bi-box-arrow-right"></i> Logout
+                    <button type="submit" class="btn btn-secondary btn-sm">
+                        ➡️ Logout
                     </button>
                 </form>
             </div>
         </div>
     </div>
 </nav>
-
-<style>
-.navbar-dark .nav-link:hover {
-    color: #00b5e2 !important;
-}
-
-.navbar-dark .nav-link.active {
-    color: #00b5e2 !important;
-    font-weight: 600;
-}
-
-.navbar-brand {
-    font-family: 'Orbitron', sans-serif;
-}
-</style>

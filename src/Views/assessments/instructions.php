@@ -74,7 +74,7 @@ $pageTitle = htmlspecialchars($assessment['title']);
                             </p>
                         </div>
 
-                        <form method="POST" action="/assessments/<?= $assessment['id'] ?>/start" id="startAssessmentForm">
+                        <form method="POST" action="<?= url('/assessments/' . $assessment['id'] . '/start') ?>" id="startAssessmentForm">
                             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
                             <div class="text-center">
                                 <button type="submit" class="btn btn-primary btn-lg px-5">

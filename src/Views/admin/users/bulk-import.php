@@ -10,7 +10,7 @@ $layout = 'layouts/main';
     <div class="mb-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/admin/users">Users</a></li>
+                <li class="breadcrumb-item"><a href="/Sci-Bono_TrainingSys/public/admin/users">Users</a></li>
                 <li class="breadcrumb-item active">Bulk Import</li>
             </ol>
         </nav>
@@ -23,7 +23,7 @@ $layout = 'layouts/main';
             <!-- Upload Form Card -->
             <div class="card mb-4">
                 <div class="card-body">
-                    <form method="POST" action="/admin/users/bulk-import" enctype="multipart/form-data">
+                    <form method="POST" action="<?= url('/admin/users/bulk-import') ?>" enctype="multipart/form-data">
                         <?= csrf_field() ?>
 
                         <h5 class="card-title mb-3">Upload CSV File</h5>
@@ -83,7 +83,7 @@ $layout = 'layouts/main';
 
                         <!-- Actions -->
                         <div class="d-flex justify-content-between">
-                            <a href="/admin/users" class="btn btn-outline-secondary">
+                            <a href="/Sci-Bono_TrainingSys/public/admin/users" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-left"></i> Cancel
                             </a>
                             <button type="submit" class="btn btn-primary">
