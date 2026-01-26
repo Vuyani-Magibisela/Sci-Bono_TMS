@@ -41,8 +41,12 @@ class EnrollmentService
 
     /**
      * Enroll a user in a course
+     *
+     * @param int $userId User ID to enroll
+     * @param int $courseId Course ID
+     * @param bool $bypassPublishedCheck Allow admins to enroll users in draft courses
      */
-    public function enrollUser(int $userId, int $courseId): array
+    public function enrollUser(int $userId, int $courseId, bool $bypassPublishedCheck = false): array
     {
         // 1. Validate user exists
         $user = $this->userRepository->findById($userId);
@@ -56,8 +60,8 @@ class EnrollmentService
             return ['success' => false, 'message' => 'Course not found.'];
         }
 
-        // 3. Check if course is published
-        if ($course['status'] !== 'published') {
+        // 3. Check if course is published (unless bypassed by admin)
+        if (!$bypassPublishedCheck && $course['status'] !== 'published') {
             return ['success' => false, 'message' => 'Course is not available for enrollment.'];
         }
 
@@ -142,6 +146,9 @@ class EnrollmentService
 
     /**
      * Bulk enroll users in a course
+     *
+     * This method is only accessible to admins/trainers, so it bypasses the published check.
+     * Admins should be able to enroll users in draft courses for testing/preparation.
      */
     public function bulkEnroll(array $userIds, int $courseId): array
     {
@@ -151,13 +158,14 @@ class EnrollmentService
             return ['success' => false, 'message' => 'Course not found.'];
         }
 
-        // Enroll users
+        // Enroll users (bypass published check since this is admin bulk enrollment)
         $enrolled = 0;
         $skipped = 0;
         $errors = [];
 
         foreach ($userIds as $userId) {
-            $result = $this->enrollUser($userId, $courseId);
+            // Pass true to bypass published check for bulk enrollment
+            $result = $this->enrollUser((int)$userId, $courseId, true);
             if ($result['success']) {
                 $enrolled++;
             } else {
@@ -169,9 +177,15 @@ class EnrollmentService
             }
         }
 
+        // Build detailed message
+        $message = "Enrolled $enrolled users. Skipped $skipped (already enrolled).";
+        if (!empty($errors)) {
+            $message .= " Errors: " . implode('; ', $errors);
+        }
+
         return [
             'success' => true,
-            'message' => "Enrolled $enrolled users. Skipped $skipped (already enrolled).",
+            'message' => $message,
             'enrolled' => $enrolled,
             'skipped' => $skipped,
             'errors' => $errors

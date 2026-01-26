@@ -20,8 +20,8 @@
                         </a>
                     </li>
                     <li style="margin-bottom: var(--space-2);">
-                        <a class="ds-nav-link" href="#" style="display: flex; align-items: center; gap: var(--space-2);">
-                            🧑‍🎓 Students
+                        <a class="ds-nav-link" href="<?= url('/courses/' . $course->id) ?>" style="display: flex; align-items: center; gap: var(--space-2);">
+                            👁️ Preview Course
                         </a>
                     </li>
                 </ul>
@@ -30,269 +30,275 @@
 
         <!-- Main Content -->
         <main style="flex-grow: 1;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--neutral-200);">
-                <h1 class="ds-section-title">Curriculum Builder: <?= e($course->title) ?></h1>
-                <div style="display: flex; gap: var(--space-2);">
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModuleModal">
-                        ➕ Add Module
-                    </button>
-                </div>
+            <div style="margin-bottom: var(--space-6);">
+                <h1 class="ds-section-title">Curriculum Builder</h1>
+                <p class="card-desc"><?= e($course->title) ?></p>
             </div>
 
-            <div id="course-builder" data-course-id="<?= $course->id ?>">
+            <!-- Flash Messages -->
+            <?php $session = \App\Core\Application::getInstance()->getSession(); ?>
+            <?php if ($session->has('success')): ?>
+                <div class="alert alert-success" style="margin-bottom: var(--space-4);">
+                    <?= e($session->get('success')) ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($session->has('error')): ?>
+                <div class="alert alert-danger" style="margin-bottom: var(--space-4);">
+                    <?= e($session->get('error')) ?>
+                </div>
+            <?php endif; ?>
+
+            <!-- Add Module Form (collapsible) -->
+            <div class="card card-content" style="margin-bottom: var(--space-6);">
+                <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="document.getElementById('addModuleForm').classList.toggle('hidden')">
+                    <h3 class="card-title">➕ Add New Module</h3>
+                    <span style="color: var(--neutral-500);">▼</span>
+                </div>
+                <form id="addModuleForm" action="<?= url('/modules') ?>" method="POST" class="hidden" style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--neutral-200);">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="course_id" value="<?= $course->id ?>">
+
+                    <div class="form-group" style="margin-bottom: var(--space-4);">
+                        <label class="form-label">Module Title <span style="color: var(--danger-red);">*</span></label>
+                        <input type="text" class="form-input" name="title" placeholder="e.g., Introduction to the Course" required>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: var(--space-4);">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea class="form-input" name="description" rows="3" placeholder="Brief description of what this module covers..."></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: var(--space-3);">
+                        <button type="submit" class="btn btn-primary">Add Module</button>
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('addModuleForm').classList.add('hidden'); this.closest('form').reset();">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modules List -->
+            <div id="modules-container">
                 <?php if (empty($modules)): ?>
                     <div class="card card-content" style="text-align: center; padding: var(--space-8); border-style: dashed; border-color: var(--neutral-300);">
-                        <p class="card-desc" style="margin-bottom: var(--space-3);">No modules yet. Start by adding a module to organize your lessons.</p>
-                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModuleModal">
-                            Add First Module
-                        </button>
+                        <span style="font-size: var(--text-5xl); color: var(--neutral-400);">📚</span>
+                        <p class="card-desc" style="margin-top: var(--space-4); margin-bottom: var(--space-4);">
+                            No modules yet. Click "Add New Module" above to get started.
+                        </p>
                     </div>
                 <?php else: ?>
-                    <div class="modules-list" id="modules-container">
-                        <?php foreach ($modules as $module): ?>
-                            <div class="card card-content" style="margin-bottom: var(--space-4);" data-module-id="<?= $module->id ?>">
-                                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--neutral-200);">
-                                    <div style="display: flex; align-items: center; gap: var(--space-3);">
-                                        <span class="drag-handle" style="cursor: grab; color: var(--neutral-500);">
-                                            ☰
-                                        </span>
-                                        <h3 class="card-title"><?= e($module->title) ?></h3>
+                    <?php foreach ($modules as $moduleIndex => $module): ?>
+                        <div class="card card-content" style="margin-bottom: var(--space-6);" data-module-id="<?= $module->id ?>">
+                            <!-- Module Header -->
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--neutral-200);">
+                                <div style="flex-grow: 1;">
+                                    <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2);">
+                                        <span class="drag-handle" style="cursor: grab; color: var(--neutral-500);">☰</span>
+                                        <h3 class="card-title">Module <?= $moduleIndex + 1 ?>: <?= e($module->title) ?></h3>
                                     </div>
-                                    <div style="display: flex; gap: var(--space-2);">
-                                        <button type="button" class="btn btn-sm btn-secondary edit-module-btn" data-id="<?= $module->id ?>" data-title="<?= e($module->title) ?>">Edit</button>
-                                        <button type="button" class="btn btn-sm btn-danger delete-module-btn" data-id="<?= $module->id ?>">Delete</button>
-                                        <button type="button" class="btn btn-sm btn-primary add-lesson-btn" data-module-id="<?= $module->id ?>" data-bs-toggle="modal" data-bs-target="#addLessonModal">Add Lesson</button>
-                                    </div>
+                                    <?php if (!empty($module->description)): ?>
+                                        <p class="card-desc" style="margin-left: var(--space-8);"><?= e($module->description) ?></p>
+                                    <?php endif; ?>
                                 </div>
-                                <div style="padding-top: var(--space-3);">
-                                    <ul style="list-style: none; padding: 0;" class="lessons-list" id="lessons-module-<?= $module->id ?>" data-module-id="<?= $module->id ?>">
-                                        <?php foreach ($module->lessons as $lesson): ?>
-                                            <li class="card card-content" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);" data-lesson-id="<?= $lesson->id ?>">
+                                <div style="display: flex; gap: var(--space-2); flex-shrink: 0;">
+                                    <button type="button" class="btn btn-sm btn-secondary" onclick="toggleEditModule(<?= $module->id ?>)">Edit</button>
+                                    <form action="<?= url('/modules/' . $module->id . '/delete') ?>" method="POST" style="margin: 0;" onsubmit="return confirm('Delete this module and all its lessons?');">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Edit Module Form (hidden by default) -->
+                            <div id="editModuleForm-<?= $module->id ?>" class="hidden" style="padding: var(--space-4); background: var(--neutral-100); border-radius: var(--radius-md); margin-bottom: var(--space-4);">
+                                <form action="<?= url('/modules/' . $module->id) ?>" method="POST">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="_method" value="PUT">
+
+                                    <div class="form-group" style="margin-bottom: var(--space-3);">
+                                        <label class="form-label">Module Title</label>
+                                        <input type="text" class="form-input" name="title" value="<?= e($module->title) ?>" required>
+                                    </div>
+
+                                    <div class="form-group" style="margin-bottom: var(--space-3);">
+                                        <label class="form-label">Description</label>
+                                        <textarea class="form-input" name="description" rows="2"><?= e($module->description ?? '') ?></textarea>
+                                    </div>
+
+                                    <div style="display: flex; gap: var(--space-2);">
+                                        <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+                                        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleEditModule(<?= $module->id ?>)">Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Lessons List -->
+                            <div>
+                                <h5 class="card-title" style="font-size: var(--text-base); margin-bottom: var(--space-3);">Lessons</h5>
+                                <ul class="lessons-list" style="list-style: none; padding: 0;" data-module-id="<?= $module->id ?>">
+                                    <?php if (empty($module->lessons)): ?>
+                                        <li style="padding: var(--space-3); background: var(--neutral-100); border-radius: var(--radius-md); color: var(--neutral-600); text-align: center; font-size: var(--text-sm);">
+                                            No lessons yet. Add a lesson below.
+                                        </li>
+                                    <?php else: ?>
+                                        <?php foreach ($module->lessons as $lessonIndex => $lesson): ?>
+                                            <li class="lesson-item" style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: var(--neutral-50); border-radius: var(--radius-md); margin-bottom: var(--space-2);" data-lesson-id="<?= $lesson->id ?>">
                                                 <div style="display: flex; align-items: center; gap: var(--space-3);">
-                                                    <span class="drag-handle" style="cursor: grab; color: var(--neutral-500);">
-                                                        ☰
-                                                    </span>
-                                                    <span style="font-size: var(--text-base); color: var(--neutral-700); margin-right: var(--space-2);">
-                                                        <?php if ($lesson->type === 'video'): ?>
-                                                            ▶️
-                                                        <?php elseif ($lesson->type === 'quiz'): ?>
-                                                            ❓
-                                                        <?php else: ?>
-                                                            📄
-                                                        <?php endif; ?>
+                                                    <span class="drag-handle" style="cursor: grab; color: var(--neutral-500);">☰</span>
+                                                    <span style="font-size: var(--text-base);">
+                                                        <?php
+                                                        $icons = ['video' => '▶️', 'text' => '📄', 'quiz' => '❓', 'assignment' => '📝'];
+                                                        echo $icons[$lesson->type] ?? '📄';
+                                                        ?>
                                                     </span>
                                                     <span class="card-desc"><?= e($lesson->title) ?></span>
                                                     <?php if ($lesson->is_preview): ?>
-                                                        <span class="badge badge-success" style="margin-left: var(--space-2);">Free Preview</span>
+                                                        <span class="badge badge-success">Free Preview</span>
                                                     <?php endif; ?>
                                                 </div>
                                                 <div style="display: flex; gap: var(--space-2);">
-                                                    <button type="button" class="btn btn-sm btn-secondary edit-lesson-btn" data-id="<?= $lesson->id ?>" data-title="<?= e($lesson->title) ?>" data-type="<?= $lesson->type ?>" data-preview="<?= $lesson->is_preview ?>">Edit</button>
-                                                    <button type="button" class="btn btn-sm btn-danger delete-lesson-btn" data-id="<?= $lesson->id ?>">Delete</button>
+                                                    <a href="<?= url('/lessons/' . $lesson->id . '/edit') ?>" class="btn btn-sm btn-primary">
+                                                        ✏️ Edit Content
+                                                    </a>
+                                                    <button type="button" class="btn btn-sm btn-secondary" onclick="toggleEditLesson(<?= $lesson->id ?>)">⚙️ Settings</button>
+                                                    <form action="<?= url('/lessons/' . $lesson->id . '/delete') ?>" method="POST" style="margin: 0;" onsubmit="return confirm('Delete this lesson?');">
+                                                        <?= csrf_field() ?>
+                                                        <input type="hidden" name="_method" value="DELETE">
+                                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                                    </form>
                                                 </div>
                                             </li>
-                                        <?php endforeach; ?>
-                                        <?php if (empty($module->lessons)): ?>
-                                            <li class="card card-content" style="text-align: center; color: var(--neutral-600); font-size: var(--text-sm); padding: var(--space-3);">
-                                                No lessons in this module.
+
+                                            <!-- Edit Lesson Form (hidden by default) -->
+                                            <li id="editLessonForm-<?= $lesson->id ?>" class="hidden" style="padding: var(--space-4); background: var(--neutral-100); border-radius: var(--radius-md); margin-bottom: var(--space-2);">
+                                                <form action="<?= url('/lessons/' . $lesson->id) ?>" method="POST">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="_method" value="PUT">
+
+                                                    <div class="form-group" style="margin-bottom: var(--space-3);">
+                                                        <label class="form-label">Lesson Title</label>
+                                                        <input type="text" class="form-input" name="title" value="<?= e($lesson->title) ?>" required>
+                                                    </div>
+
+                                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3);">
+                                                        <div class="form-group">
+                                                            <label class="form-label">Type</label>
+                                                            <select class="form-input form-select" name="type">
+                                                                <option value="text" <?= $lesson->type === 'text' ? 'selected' : '' ?>>📄 Text / Article</option>
+                                                                <option value="video" <?= $lesson->type === 'video' ? 'selected' : '' ?>>▶️ Video</option>
+                                                                <option value="quiz" <?= $lesson->type === 'quiz' ? 'selected' : '' ?>>❓ Quiz</option>
+                                                                <option value="assignment" <?= $lesson->type === 'assignment' ? 'selected' : '' ?>>📝 Assignment</option>
+                                                            </select>
+                                                        </div>
+
+                                                        <div class="form-group">
+                                                            <label class="form-checkbox-group" style="margin-top: var(--space-6);">
+                                                                <input class="form-checkbox" type="checkbox" name="is_preview" <?= $lesson->is_preview ? 'checked' : '' ?>>
+                                                                <span>Free Preview</span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div style="display: flex; gap: var(--space-2);">
+                                                        <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+                                                        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleEditLesson(<?= $lesson->id ?>)">Cancel</button>
+                                                    </div>
+                                                </form>
                                             </li>
-                                        <?php endif; ?>
-                                    </ul>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </ul>
+
+                                <!-- Add Lesson Form (collapsible) -->
+                                <div style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--neutral-200);">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: var(--space-3);" onclick="document.getElementById('addLessonForm-<?= $module->id ?>').classList.toggle('hidden')">
+                                        <h6 class="card-title" style="font-size: var(--text-sm); color: var(--primary-blue);">➕ Add Lesson to This Module</h6>
+                                        <span style="color: var(--neutral-500); font-size: var(--text-sm);">▼</span>
+                                    </div>
+
+                                    <form id="addLessonForm-<?= $module->id ?>" action="<?= url('/lessons') ?>" method="POST" class="hidden" style="padding: var(--space-4); background: var(--neutral-50); border-radius: var(--radius-md);">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="module_id" value="<?= $module->id ?>">
+
+                                        <div class="form-group" style="margin-bottom: var(--space-3);">
+                                            <label class="form-label">Lesson Title <span style="color: var(--danger-red);">*</span></label>
+                                            <input type="text" class="form-input" name="title" placeholder="e.g., Introduction to Key Concepts" required>
+                                        </div>
+
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3);">
+                                            <div class="form-group">
+                                                <label class="form-label">Type</label>
+                                                <select class="form-input form-select" name="type">
+                                                    <option value="text">📄 Text / Article</option>
+                                                    <option value="video">▶️ Video</option>
+                                                    <option value="quiz">❓ Quiz</option>
+                                                    <option value="assignment">📝 Assignment</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-checkbox-group" style="margin-top: var(--space-6);">
+                                                    <input class="form-checkbox" type="checkbox" name="is_preview">
+                                                    <span>Allow as Free Preview</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div style="display: flex; gap: var(--space-2);">
+                                            <button type="submit" class="btn btn-sm btn-primary">Add Lesson</button>
+                                            <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('addLessonForm-<?= $module->id ?>').classList.add('hidden'); this.closest('form').reset();">Cancel</button>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
-                        <?php endforeach; ?>
-                    </div>
+                        </div>
+                    <?php endforeach; ?>
                 <?php endif; ?>
             </div>
-
-            <!-- Course Resources Section -->
-            <div style="margin-top: var(--space-8);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
-                    <h3 class="ds-section-title">Course Resources</h3>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadResourceModal">
-                        ⬆️ Upload Resource
-                    </button>
-                </div>
-
-                <div class="card card-content">
-                    <div id="resources-list">
-                        <!-- Resources will be loaded here via JavaScript -->
-                        <div style="text-align: center; padding: var(--space-6); color: var(--neutral-600);">
-                            <div style="margin-bottom: var(--space-3);">Loading...</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
         </main>
     </div>
 </div>
 
-<!-- Add Module Modal -->
-<div class="modal fade" id="addModuleModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="card card-content" style="border: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--neutral-200);">
-                <h5 class="card-title" style="margin-bottom: 0;">Add New Module</h5>
-                <button type="button" class="btn btn-icon btn-ghost" data-bs-dismiss="modal">❌</button>
-            </div>
-            <div style="padding: var(--space-6);">
-                <form id="addModuleForm">
-                    <input type="hidden" name="course_id" value="<?= $course->id ?>">
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">Module Title</label>
-                        <input type="text" class="form-input" name="title" required>
-                    </div>
-                </form>
-            </div>
-            <div style="display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--neutral-200);">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="saveModuleBtn">Add Module</button>
-            </div>
-        </div>
-    </div>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+// Toggle edit module form
+function toggleEditModule(moduleId) {
+    const form = document.getElementById('editModuleForm-' + moduleId);
+    form.classList.toggle('hidden');
+}
 
-<!-- Edit Module Modal -->
-<div class="modal fade" id="editModuleModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="card card-content" style="border: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--neutral-200);">
-                <h5 class="card-title" style="margin-bottom: 0;">Edit Module</h5>
-                <button type="button" class="btn btn-icon btn-ghost" data-bs-dismiss="modal">❌</button>
-            </div>
-            <div style="padding: var(--space-6);">
-                <form id="editModuleForm">
-                    <input type="hidden" name="id" id="edit_module_id">
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">Module Title</label>
-                        <input type="text" class="form-input" name="title" id="edit_module_title" required>
-                    </div>
-                </form>
-            </div>
-            <div style="display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--neutral-200);">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="updateModuleBtn">Save Changes</button>
-            </div>
-        </div>
-    </div>
-</div>
+// Toggle edit lesson form
+function toggleEditLesson(lessonId) {
+    const form = document.getElementById('editLessonForm-' + lessonId);
+    form.classList.toggle('hidden');
+}
 
-<!-- Add Lesson Modal -->
-<div class="modal fade" id="addLessonModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="card card-content" style="border: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--neutral-200);">
-                <h5 class="card-title" style="margin-bottom: 0;">Add New Lesson</h5>
-                <button type="button" class="btn btn-icon btn-ghost" data-bs-dismiss="modal">❌</button>
-            </div>
-            <div style="padding: var(--space-6);">
-                <form id="addLessonForm">
-                    <input type="hidden" name="module_id" id="add_lesson_module_id">
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">Lesson Title</label>
-                        <input type="text" class="form-input" name="title" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">Type</label>
-                        <select class="form-input form-select" name="type">
-                            <option value="text">Text / Article</option>
-                            <option value="video">Video</option>
-                            <option value="quiz">Quiz</option>
-                            <option value="assignment">Assignment</option>
-                        </select>
-                    </div>
-                    <label class="form-checkbox-group">
-                        <input class="form-checkbox" type="checkbox" name="is_preview" id="add_is_preview">
-                        <span>Allow as Free Preview</span>
-                    </label>
-                </form>
-            </div>
-            <div style="display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--neutral-200);">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="saveLessonBtn">Add Lesson</button>
-            </div>
-        </div>
-    </div>
-</div>
+// Initialize drag-and-drop for modules (if Sortable is available)
+if (typeof Sortable !== 'undefined') {
+    const modulesContainer = document.getElementById('modules-container');
+    if (modulesContainer) {
+        new Sortable(modulesContainer, {
+            animation: 150,
+            handle: '.drag-handle',
+            onEnd: function(evt) {
+                const moduleIds = Array.from(modulesContainer.querySelectorAll('[data-module-id]')).map(el => el.dataset.moduleId);
+                // TODO: Send AJAX request to reorder modules
+                console.log('Module order:', moduleIds);
+            }
+        });
+    }
 
-<!-- Edit Lesson Modal -->
-<div class="modal fade" id="editLessonModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="card card-content" style="border: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--neutral-200);">
-                <h5 class="card-title" style="margin-bottom: 0;">Edit Lesson</h5>
-                <button type="button" class="btn btn-icon btn-ghost" data-bs-dismiss="modal">❌</button>
-            </div>
-            <div style="padding: var(--space-6);">
-                <form id="editLessonForm">
-                    <input type="hidden" name="id" id="edit_lesson_id">
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">Lesson Title</label>
-                        <input type="text" class="form-input" name="title" id="edit_lesson_title" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">Type</label>
-                        <select class="form-input form-select" name="type" id="edit_lesson_type">
-                            <option value="text">Text / Article</option>
-                            <option value="video">Video</option>
-                            <option value="quiz">Quiz</option>
-                            <option value="assignment">Assignment</option>
-                        </select>
-                    </div>
-                    <label class="form-checkbox-group">
-                        <input class="form-checkbox" type="checkbox" name="is_preview" id="edit_is_preview">
-                        <span>Allow as Free Preview</span>
-                    </label>
-                </form>
-            </div>
-            <div style="display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--neutral-200);">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="updateLessonBtn">Save Changes</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Upload Resource Modal -->
-<div class="modal fade" id="uploadResourceModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="card card-content" style="border: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--neutral-200);">
-                <h5 class="card-title" style="margin-bottom: 0;">Upload Course Resource</h5>
-                <button type="button" class="btn btn-icon btn-ghost" data-bs-dismiss="modal">❌</button>
-            </div>
-            <div style="padding: var(--space-6);">
-                <form id="uploadResourceForm" enctype="multipart/form-data">
-                    <input type="hidden" name="course_id" value="<?= $course->id ?>">
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">Resource Title</label>
-                        <input type="text" class="form-input" name="title" required>
-                        <p class="card-desc" style="margin-top: var(--space-2);">Give this resource a descriptive name</p>
-                    </div>
-                    <div class="form-group" style="margin-bottom: var(--space-4);">
-                        <label class="form-label">File</label>
-                        <input type="file" class="form-input" name="file" id="resource_file" required>
-                        <p class="card-desc" style="margin-top: var(--space-2);">
-                            Allowed: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, ZIP, MP4, MP3 (Max: 100MB for videos, 20MB for documents)
-                        </p>
-                    </div>
-                    <div id="upload-progress" style="margin-bottom: var(--space-4); display: none;">
-                        <div class="progress-bar" style="height: var(--space-2);">
-                            <div class="progress-fill" style="width: 0%;"></div>
-                        </div>
-                        <p class="card-desc" style="margin-top: var(--space-2);">Uploading...</p>
-                    </div>
-                </form>
-            </div>
-            <div style="display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-top: 1px solid var(--neutral-200);">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="uploadResourceBtn">Upload</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- SortableJS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
-<script src="<?= asset('assets/js/course_builder.js') ?>"></script>
+    // Initialize drag-and-drop for lessons within each module
+    document.querySelectorAll('.lessons-list').forEach(list => {
+        new Sortable(list, {
+            animation: 150,
+            handle: '.drag-handle',
+            onEnd: function(evt) {
+                const moduleId = list.dataset.moduleId;
+                const lessonIds = Array.from(list.querySelectorAll('.lesson-item[data-lesson-id]')).map(el => el.dataset.lessonId);
+                // TODO: Send AJAX request to reorder lessons
+                console.log('Lesson order for module', moduleId, ':', lessonIds);
+            }
+        });
+    });
+}
+</script>

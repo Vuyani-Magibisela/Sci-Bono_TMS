@@ -1,3 +1,10 @@
+<?php
+/**
+ * Lesson Viewer - Standalone Page (No Layout)
+ * This page should NOT be wrapped in the main layout
+ */
+$layout = null;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +15,391 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="<?= asset('css/design-system.css') ?>">
+
+    <!-- Debug: Check if CSS is loading -->
+    <!-- CSS URL: <?= asset('css/design-system.css') ?> -->
+
+    <style>
+        /* Temporary inline styles to ensure basic layout works */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+            background-color: #f9fafb;
+        }
+
+        #learnSidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        #learnSidebar.hidden-sidebar {
+            transform: translateX(-100%);
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .badge-default {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            min-height: 120px;
+        }
+
+        .ds-nav-link {
+            display: block;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            color: #374151;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+        }
+
+        .ds-nav-link:hover {
+            background-color: #f3f4f6;
+        }
+
+        .ds-section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .ds-section-desc {
+            font-size: 1.125rem;
+            color: #6b7280;
+        }
+
+        .ds-subsection-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            border-radius: 9999px;
+            transition: width 0.3s;
+        }
+
+        .ds-code-block {
+            background: #1f2937;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .ds-code-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: #111827;
+            color: #9ca3af;
+            font-size: 0.75rem;
+        }
+
+        .ds-code-copy {
+            background: transparent;
+            border: 1px solid #374151;
+            color: #9ca3af;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+
+        .ds-code-content {
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        .ds-code-content pre {
+            margin: 0;
+            color: #e5e7eb;
+            font-family: 'Courier New', monospace;
+        }
+
+        .form-checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-checkbox {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        /* Top navigation bar styling */
+        main > div:first-child {
+            background: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Sidebar header */
+        #learnSidebar > div:first-child {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        /* Sidebar toggle button */
+        #sidebarToggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+        }
+
+        #sidebarToggle:hover {
+            background: #f3f4f6;
+        }
+
+        /* Mobile toggle button */
+        #sidebarToggleMobile {
+            display: none;
+        }
+
+        /* Lesson content area */
+        main > .card {
+            margin-bottom: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            #learnSidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 280px;
+                z-index: 1000;
+                box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+            }
+
+            #learnSidebar.hidden-sidebar {
+                transform: translateX(-100%);
+            }
+
+            main {
+                padding: 1rem;
+            }
+
+            #sidebarToggleMobile {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Navigation arrows styling */
+        .btn small {
+            display: block;
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 0.25rem;
+        }
+
+        /* Lesson position indicator */
+        main > div:first-child > div {
+            font-size: 0.875rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        /* Breadcrumb styling */
+        .card-content > div:first-child > div:first-child {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-content > div:first-child > div:first-child a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .card-content > div:first-child > div:first-child a:hover {
+            text-decoration: underline;
+        }
+
+        /* Module/Lesson navigation in sidebar */
+        #learnSidebar nav {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        #learnSidebar nav a {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Module cards in sidebar */
+        #learnSidebar > div:last-child {
+            padding: 1rem;
+        }
+
+        #learnSidebar > div:last-child > .card {
+            margin-bottom: 1rem;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+        }
+
+        #learnSidebar > div:last-child > .card > div:first-child {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #learnSidebar > div:last-child > .card > div:first-child h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        #learnSidebar > div:last-child > .card > div:last-child {
+            padding-bottom: 0.5rem;
+        }
+
+        /* Active lesson indicator */
+        .ds-nav-link[style*="background-color: var(--primary-blue)"] {
+            background-color: #3b82f6 !important;
+            color: white !important;
+        }
+
+        /* Completed lesson indicator */
+        .ds-nav-link[style*="color: var(--secondary-green)"] {
+            color: #10b981 !important;
+        }
+    </style>
 </head>
 <body style="display: flex; min-height: 100vh; background-color: var(--neutral-50);">
     <!-- Course Navigation Sidebar -->
@@ -61,7 +453,7 @@
                                style="padding: var(--space-2) var(--space-4); display: flex; align-items: center; gap: var(--space-2); <?= $isActive ? 'background-color: var(--primary-blue); color: var(--white);' : '' ?> <?= $isCompleted ? 'color: var(--secondary-green);' : '' ?>">
                                 <span style="font-size: var(--text-sm);"><?= $isCompleted ? '✓' : '○' ?></span>
                                 <span style="flex-grow: 1;"><?= e($les['title']) ?></span>
-                                <?php if ($les['duration']): ?>
+                                <?php if (!empty($les['duration'])): ?>
                                     <span style="font-size: var(--text-xs); color: <?= $isActive ? 'var(--white)' : 'var(--neutral-500)' ?>;"><?= (int)$les['duration'] ?>min</span>
                                 <?php endif; ?>
                             </a>
@@ -74,6 +466,21 @@
 
     <!-- Main Content Area -->
     <main style="flex-grow: 1; padding: var(--space-8);">
+        <!-- Flash Messages -->
+        <?php if (isset($_SESSION['success'])): ?>
+            <div style="background-color: #10b981; color: white; padding: 1rem 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
+                <?= htmlspecialchars($_SESSION['success']) ?>
+            </div>
+            <?php unset($_SESSION['success']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['error'])): ?>
+            <div style="background-color: #ef4444; color: white; padding: 1rem 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);">
+                <?= htmlspecialchars($_SESSION['error']) ?>
+            </div>
+            <?php unset($_SESSION['error']); ?>
+        <?php endif; ?>
+
         <!-- Top Navigation Bar -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8); background-color: var(--white); padding: var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
             <button class="btn btn-secondary" id="sidebarToggleMobile">
@@ -111,16 +518,16 @@
                 </div>
                 <h1 class="ds-section-title"><?= e($lesson['title']) ?></h1>
 
-                <?php if ($lesson['description']): ?>
+                <?php if (!empty($lesson['description'])): ?>
                     <p class="ds-section-desc"><?= e($lesson['description']) ?></p>
                 <?php endif; ?>
 
                 <div style="display: flex; gap: var(--space-4); margin-top: var(--space-4); font-size: var(--text-sm); color: var(--neutral-600);">
-                    <?php if ($lesson['duration']): ?>
+                    <?php if (!empty($lesson['duration'])): ?>
                         <span>⏱ <?= (int)$lesson['duration'] ?> minutes</span>
                     <?php endif; ?>
                     <span>📝 <?= ucfirst($lesson['type']) ?></span>
-                    <?php if ($lessonProgress && $lessonProgress['completed']): ?>
+                    <?php if ($lessonProgress && !empty($lessonProgress['completed'])): ?>
                         <span class="badge badge-success">✓ Completed</span>
                     <?php endif; ?>
                 </div>
@@ -165,9 +572,9 @@
                             <?php elseif ($block['type'] === 'image'): ?>
                                 <div style="text-align: center;">
                                     <img src="<?= e($block['content']) ?>" alt="Lesson content" style="max-width: 100%; height: auto; border-radius: var(--radius-lg);">
-                                    <?php if ($block['metadata']): ?>
+                                    <?php if (!empty($block['metadata'])): ?>
                                         <?php $meta = json_decode($block['metadata'], true); ?>
-                                        <?php if (isset($meta['caption'])): ?>
+                                        <?php if (!empty($meta['caption'])): ?>
                                             <p style="font-size: var(--text-sm); color: var(--neutral-600); margin-top: var(--space-2);"><?= e($meta['caption']) ?></p>
                                         <?php endif; ?>
                                     <?php endif; ?>
@@ -178,9 +585,9 @@
                                     <span style="font-size: var(--text-2xl);">📄</span>
                                     <div style="flex-grow: 1;">
                                         <h4 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-1);"><?= e(basename($block['content'])) ?></h4>
-                                        <?php if ($block['metadata']): ?>
+                                        <?php if (!empty($block['metadata'])): ?>
                                             <?php $meta = json_decode($block['metadata'], true); ?>
-                                            <?php if (isset($meta['size'])): ?>
+                                            <?php if (!empty($meta['size'])): ?>
                                                 <p style="font-size: var(--text-sm); color: var(--neutral-600);"><?= e($meta['size']) ?></p>
                                             <?php endif; ?>
                                         <?php endif; ?>
@@ -245,7 +652,7 @@
                                 </span>
                                 <div style="flex-grow: 1;">
                                     <h4 style="font-size: var(--text-base); font-weight: var(--font-semibold); margin-bottom: var(--space-1);"><?= e($resource['title']) ?></h4>
-                                    <?php if ($resource['description']): ?>
+                                    <?php if (!empty($resource['description'])): ?>
                                         <p style="font-size: var(--text-sm); color: var(--neutral-600);"><?= e($resource['description']) ?></p>
                                     <?php endif; ?>
                                     <span class="badge badge-default" style="margin-top: var(--space-1);"><?= ucfirst($resource['type']) ?></span>
@@ -284,10 +691,15 @@
         <!-- Notes Section -->
         <div class="card card-content">
             <h3 class="card-title">📝 My Notes</h3>
-            <textarea class="form-textarea" id="lessonNotes" placeholder="Take notes while learning..." style="margin-top: var(--space-4); margin-bottom: var(--space-4);"><?= e($lessonProgress['notes'] ?? '') ?></textarea>
-            <button type="button" class="btn btn-primary btn-sm save-notes-btn" data-enrollment-id="<?= $enrollment['id'] ?>" data-lesson-id="<?= $lesson['id'] ?>">
-                Save Notes
-            </button>
+            <form method="POST" action="<?= url('/progress/save-notes') ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="enrollment_id" value="<?= $enrollment['id'] ?>">
+                <input type="hidden" name="lesson_id" value="<?= $lesson['id'] ?>">
+                <textarea name="notes" class="form-textarea" id="lessonNotes" placeholder="Take notes while learning..." style="margin-top: var(--space-4); margin-bottom: var(--space-4);"><?= e($lessonProgress['notes'] ?? '') ?></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Save Notes
+                </button>
+            </form>
         </div>
     </main>
 
@@ -328,9 +740,10 @@
             }, 2000);
         }
 
-        const enrollmentId = <?= $enrollment['id'] ?>;
-        const lessonId = <?= $lesson['id'] ?>;
-        const apiBase = '<?= url('/api') ?>';
+        // Set global variables for learn.js
+        window.enrollmentId = <?= $enrollment['id'] ?>;
+        window.lessonId = <?= $lesson['id'] ?>;
+        window.apiBase = '<?= url('/api') ?>';
     </script>
     <script src="<?= asset('js/learn.js') ?>"></script>
     <script src="<?= asset('js/lesson-tracker.js') ?>"></script>

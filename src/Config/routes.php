@@ -107,6 +107,9 @@ return [
             '/sessions/{id}/attendance' => 'SessionController@attendance',
             '/sessions/{id}/roster' => 'SessionController@viewRoster',
             '/sessions/{id}/ical' => 'SessionController@downloadIcal',
+
+            // Lessons
+            '/lessons/{id}/edit' => 'LessonController@edit',
             '/sessions/{id}' => 'SessionController@show',
 
             // Session API
@@ -162,6 +165,7 @@ return [
             // Course Management
             '/courses' => 'CourseController@store',
             '/courses/{id}' => 'CourseController@update', // PUT via _method
+            '/courses/{id}/publish' => 'CourseController@publish',
             '/courses/{id}/delete' => 'CourseController@destroy', // DELETE via _method or POST
 
             // Modules (AJAX)
@@ -172,7 +176,6 @@ return [
 
             // Lessons (AJAX)
             '/lessons' => 'LessonController@store',
-            '/lessons/{id}/edit' => 'LessonController@edit', // View Editor
             '/lessons/reorder' => 'LessonController@reorder',
             '/lessons/{id}' => 'LessonController@update', // PUT via _method
             '/lessons/{id}/delete' => 'LessonController@destroy', // DELETE via _method
@@ -204,6 +207,9 @@ return [
             '/sessions/{id}/delete' => 'SessionController@delete',
             '/sessions/{id}/attendance/save' => 'SessionController@saveAttendance',
             '/sessions/{id}/attendance/mark-all-present' => 'SessionController@markAllPresent',
+
+            // Progress Tracking (Form-based)
+            '/progress/save-notes' => 'ProgressController@saveNotes',
 
             // Progress Tracking API
             '/api/progress/mark-complete' => 'ProgressController@apiMarkComplete',
@@ -250,6 +256,52 @@ return [
             '/question-bank/{id}' => 'QuestionBankController@update',
             '/question-bank/{id}/delete' => 'QuestionBankController@destroy',
             '/question-bank/{id}/duplicate' => 'QuestionBankController@duplicate',
+        ],
+        'PUT' => [
+            // Course Management
+            '/courses/{id}' => 'CourseController@update',
+
+            // Modules
+            '/modules/{id}' => 'ModuleController@update',
+
+            // Lessons
+            '/lessons/{id}' => 'LessonController@update',
+
+            // Content Blocks
+            '/blocks/{id}' => 'ContentBlockController@update',
+
+            // Resources
+            '/resources/{id}' => 'ResourceController@update',
+
+            // Assessments
+            '/assessments/{id}' => 'AssessmentController@update',
+            '/questions/{id}' => 'QuestionController@update',
+
+            // Question Bank
+            '/question-bank/{id}' => 'QuestionBankController@update',
+        ],
+        'DELETE' => [
+            // Course Management
+            '/courses/{id}/delete' => 'CourseController@destroy',
+
+            // Modules
+            '/modules/{id}/delete' => 'ModuleController@destroy',
+
+            // Lessons
+            '/lessons/{id}/delete' => 'LessonController@destroy',
+
+            // Content Blocks
+            '/blocks/{id}/delete' => 'ContentBlockController@destroy',
+
+            // Resources
+            '/resources/{id}' => 'ResourceController@destroy',
+
+            // Assessments
+            '/assessments/{id}' => 'AssessmentController@destroy',
+            '/questions/{id}' => 'QuestionController@destroy',
+
+            // Question Bank
+            '/question-bank/{id}/delete' => 'QuestionBankController@destroy',
         ],
     ],
 

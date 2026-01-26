@@ -48,7 +48,7 @@
                         </div>
                     <?php else: ?>
                         <?php foreach ($lesson->content_blocks as $block): ?>
-                            <div class="card card-content" style="margin-bottom: var(--space-4);" data-block-id="<?= $block->id ?>" data-type="<?= $block->type ?>">
+                            <div class="card card-content block-item" style="margin-bottom: var(--space-4);" data-block-id="<?= $block->id ?>" data-type="<?= $block->type ?>">
                                 <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--neutral-200);">
                                     <div style="display: flex; align-items: center; gap: var(--space-2);">
                                         <span class="drag-handle" style="cursor: grab; color: var(--neutral-500);">
@@ -110,4 +110,8 @@
 <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
 <!-- SortableJS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
-<script src="<?= asset('assets/js/lesson_editor.js') ?>"></script>
+<script>
+    // Set base URL for lesson editor
+    window.BASE_URL = '<?= url('') ?>';
+</script>
+<script src="<?= asset('js/lesson_editor.js') ?>"></script>

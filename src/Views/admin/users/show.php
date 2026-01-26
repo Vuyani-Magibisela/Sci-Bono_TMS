@@ -9,7 +9,7 @@ $layout = 'layouts/main';
     <!-- Page Header -->
     <div style="margin-bottom: var(--space-8);">
         <div style="font-size: var(--text-sm); color: var(--neutral-500); margin-bottom: var(--space-2);">
-            <a href="/admin/users" style="color: var(--primary-blue); text-decoration: none;">Users</a>
+            <a href="<?= url('/admin/users') ?>" style="color: var(--primary-blue); text-decoration: none;">Users</a>
             <span>/</span>
             <span><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?></span>
         </div>
@@ -19,7 +19,7 @@ $layout = 'layouts/main';
                 <p class="ds-section-desc"><?= htmlspecialchars($user['email']) ?></p>
             </div>
             <div>
-                <a href="/admin/users/<?= $user['id'] ?>/edit" class="btn btn-primary">
+                <a href="<?= url('/admin/users/' . $user['id'] . '/edit') ?>" class="btn btn-primary">
                     ✏️ Edit User
                 </a>
             </div>
@@ -130,10 +130,10 @@ $layout = 'layouts/main';
             <div class="card card-content">
                 <h5 class="card-title" style="margin-bottom: var(--space-4);">Quick Actions</h5>
                 <div style="display: flex; flex-direction: column; gap: var(--space-3);">
-                    <a href="/admin/users/<?= $user['id'] ?>/edit" class="btn btn-secondary">
+                    <a href="<?= url('/admin/users/' . $user['id'] . '/edit') ?>" class="btn btn-secondary">
                         ✏️ Edit User
                     </a>
-                    <a href="/enrollments/course-roster/<?= $user['id'] ?>" class="btn btn-secondary">
+                    <a href="<?= url('/enrollments/my-courses') ?>" class="btn btn-secondary">
                         📚 View Enrollments
                     </a>
                     <button type="button" class="btn btn-secondary" onclick="alert('Password reset functionality coming soon')">

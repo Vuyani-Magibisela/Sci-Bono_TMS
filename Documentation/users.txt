@@ -1,3 +1,14 @@
  ✅ Default Admin Credentials:
   - Email: admin@sci-bono.co.za
   - Password: Admin@123
+
+ # Student user
+  Thabo Kgakane
+  - Email: thabo.Kgakane@sci-bono.co.za
+  - Password: thabo@123
+  Jabu Khumalo
+  - Email: jabu@gmail.com
+  - Password: jabu@123
+  Katlego Dlamini
+  - Email: Katlego@live.com
+  - Password: katlego@123

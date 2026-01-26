@@ -225,7 +225,7 @@ class CourseController extends Controller
 
         if ($result['success']) {
             $this->session()->success($result['message']);
-            $this->back();
+            $this->redirect('/courses/' . $id);
         } else {
             if (isset($result['errors'])) {
                 $this->session()->flash('errors', $result['errors']);
@@ -253,6 +253,29 @@ class CourseController extends Controller
             $this->session()->error($result['message']);
             $this->back();
         }
+    }
+
+    /**
+     * Publish course
+     */
+    public function publish(int $id): void
+    {
+        // Check authorization
+        if (!$this->auth->hasRole(['super_admin', 'admin', 'program_manager', 'trainer'])) {
+            $this->session()->error('You do not have permission to publish courses.');
+            $this->redirect('/courses/' . $id);
+            return;
+        }
+
+        $result = $this->courseService->publishCourse($id);
+
+        if ($result['success']) {
+            $this->session()->success($result['message']);
+        } else {
+            $this->session()->error($result['message']);
+        }
+
+        $this->redirect('/courses/' . $id);
     }
 
     /**

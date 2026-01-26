@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const lessonId = document.getElementById('lesson-editor').dataset.lessonId;
     const blocksContainer = document.getElementById('blocks-container');
+    const baseUrl = window.BASE_URL || '';
 
     // --- SortableJS ---
     new Sortable(blocksContainer, {
@@ -12,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .filter(el => el.classList.contains('block-item'))
                 .map(el => el.dataset.blockId);
 
-            fetch('/blocks/reorder', {
+            fetch(baseUrl + '/blocks/reorder', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -60,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- Block Management ---
 
     function saveBlock(id, content) {
-        fetch(`/blocks/${id}`, {
+        fetch(baseUrl + `/blocks/${id}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -83,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (type === 'video') content = JSON.stringify({ url: '' });
             if (type === 'image') content = JSON.stringify({ url: '' });
 
-            fetch('/blocks', {
+            fetch(baseUrl + '/blocks', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -112,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!confirm('Delete this content block?')) return;
 
             const id = this.dataset.id;
-            fetch(`/blocks/${id}/delete`, {
+            fetch(baseUrl + `/blocks/${id}/delete`, {
                 method: 'POST',
                 headers: { 'X-CSRF-TOKEN': csrfToken }
             })
@@ -176,7 +177,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // Show loading state (optional)
 
-                fetch('/blocks/upload', {
+                fetch(baseUrl + '/blocks/upload', {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': csrfToken },
                     body: formData

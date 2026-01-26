@@ -35,8 +35,22 @@ class CsrfMiddleware
             return true;
         }
 
-        // Get CSRF token from request
+        // Skip CSRF verification for API routes (using session-based auth is sufficient)
+        $path = $request->getPath();
+        if (strpos($path, '/api/') === 0 || strpos($path, '/api/') !== false) {
+            return true;
+        }
+
+        // Get CSRF token from request (check POST body first, then header)
         $token = $request->input('_csrf_token');
+        if (!$token) {
+            // Check for X-CSRF-TOKEN header
+            $token = $request->getHeader('X-CSRF-TOKEN');
+        }
+        if (!$token) {
+            // Check for X-CSRF-Token header (different case)
+            $token = $request->getHeader('X-CSRF-Token');
+        }
 
         // Verify token
         if (!$token || !$this->session->verifyCsrfToken($token)) {

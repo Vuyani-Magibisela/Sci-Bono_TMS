@@ -116,7 +116,8 @@
             },
             body: new URLSearchParams({
                 enrollment_id: enrollmentId,
-                lesson_id: lessonId
+                lesson_id: lessonId,
+                _csrf_token: getCsrfToken()
             })
         })
         .then(response => response.json())
@@ -151,7 +152,8 @@
             },
             body: new URLSearchParams({
                 enrollment_id: enrollmentId,
-                lesson_id: lessonId
+                lesson_id: lessonId,
+                _csrf_token: getCsrfToken()
             })
         })
         .then(response => response.json())
@@ -203,6 +205,14 @@
     }
 
     /**
+     * Get CSRF token from meta tag
+     */
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') : '';
+    }
+
+    /**
      * Save notes for a lesson
      */
     function saveNotes(enrollmentId, lessonId, notes, isAutoSave = false) {
@@ -218,7 +228,8 @@
             body: new URLSearchParams({
                 enrollment_id: enrollmentId,
                 lesson_id: lessonId,
-                notes: notes
+                notes: notes,
+                _csrf_token: getCsrfToken()
             })
         })
         .then(response => response.json())
@@ -293,7 +304,8 @@
             body: new URLSearchParams({
                 enrollment_id: enrollmentId,
                 lesson_id: lessonId,
-                seconds: seconds
+                seconds: seconds,
+                _csrf_token: getCsrfToken()
             })
         })
         .then(response => response.json())
@@ -318,7 +330,8 @@
             },
             body: new URLSearchParams({
                 enrollment_id: config.enrollmentId,
-                lesson_id: config.lessonId
+                lesson_id: config.lessonId,
+                _csrf_token: getCsrfToken()
             })
         })
         .then(response => response.json())

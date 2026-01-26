@@ -26,14 +26,16 @@ class ModuleController extends Controller
     public function store(): void
     {
         $data = $this->all();
-        
+
         $validator = new Validator($data, [
             'course_id' => 'required|numeric',
             'title' => 'required|min:3|max:255'
         ]);
 
         if ($validator->fails()) {
-            $this->json(['success' => false, 'errors' => $validator->errors()], 422);
+            $this->session()->flash('errors', $validator->errors());
+            $this->session()->error('Please fix the validation errors.');
+            $this->redirect('/courses/' . $data['course_id'] . '/builder');
             return;
         }
 
@@ -44,13 +46,11 @@ class ModuleController extends Controller
                 'description' => $data['description'] ?? null
             ]);
 
-            $this->json([
-                'success' => true, 
-                'message' => 'Module created successfully.', 
-                'module' => $this->moduleRepository->findById($moduleId)
-            ]);
+            $this->session()->success('Module created successfully.');
+            $this->redirect('/courses/' . $data['course_id'] . '/builder');
         } catch (\Exception $e) {
-            $this->json(['success' => false, 'message' => 'Failed to create module.'], 500);
+            $this->session()->error('Failed to create module: ' . $e->getMessage());
+            $this->redirect('/courses/' . $data['course_id'] . '/builder');
         }
     }
 
@@ -60,13 +60,23 @@ class ModuleController extends Controller
     public function update(int $id): void
     {
         $data = $this->all();
-        
+
+        // Get the module to find course_id for redirect
+        $module = $this->moduleRepository->findById($id);
+        if (!$module) {
+            $this->session()->error('Module not found.');
+            $this->back();
+            return;
+        }
+
         $validator = new Validator($data, [
             'title' => 'required|min:3|max:255'
         ]);
 
         if ($validator->fails()) {
-            $this->json(['success' => false, 'errors' => $validator->errors()], 422);
+            $this->session()->flash('errors', $validator->errors());
+            $this->session()->error('Please fix the validation errors.');
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
             return;
         }
 
@@ -76,9 +86,11 @@ class ModuleController extends Controller
                 'description' => $data['description'] ?? null
             ]);
 
-            $this->json(['success' => true, 'message' => 'Module updated successfully.']);
+            $this->session()->success('Module updated successfully.');
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         } catch (\Exception $e) {
-            $this->json(['success' => false, 'message' => 'Failed to update module.'], 500);
+            $this->session()->error('Failed to update module: ' . $e->getMessage());
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         }
     }
 
@@ -87,11 +99,21 @@ class ModuleController extends Controller
      */
     public function destroy(int $id): void
     {
+        // Get the module to find course_id for redirect
+        $module = $this->moduleRepository->findById($id);
+        if (!$module) {
+            $this->session()->error('Module not found.');
+            $this->back();
+            return;
+        }
+
         try {
             $this->moduleRepository->delete($id);
-            $this->json(['success' => true, 'message' => 'Module deleted successfully.']);
+            $this->session()->success('Module deleted successfully.');
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         } catch (\Exception $e) {
-            $this->json(['success' => false, 'message' => 'Failed to delete module.'], 500);
+            $this->session()->error('Failed to delete module: ' . $e->getMessage());
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         }
     }
 

@@ -114,7 +114,9 @@ class ContentBlockController extends Controller
         } catch (\Exception $e) {
             $this->json(['success' => false, 'message' => 'Failed to reorder blocks.'], 500);
         }
-        /**
+    }
+
+    /**
      * Upload file for a block
      */
     public function upload(): void
@@ -137,5 +139,4 @@ class ContentBlockController extends Controller
             $this->json(['success' => false, 'message' => $result['message']], 500);
         }
     }
-}
 }

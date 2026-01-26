@@ -54,7 +54,8 @@ class CourseService
             'visibility' => $data['visibility'],
             'status' => 'draft', // Always start as draft
             'created_by' => $this->auth->id(),
-            'created_at' => date('Y-m-d H:i:s')
+            'created_at' => date('Y-m-d H:i:s'),
+            'thumbnail' => $data['thumbnail'] ?? null
         ];
 
         // 3. Create course

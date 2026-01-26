@@ -21,7 +21,7 @@
                             📁 <?= e($course->category_name) ?>
                         </span>
                     <?php endif; ?>
-                    <?php if ($course->duration): ?>
+                    <?php if (isset($course->duration) && $course->duration): ?>
                         <span class="card-desc">
                             ⏰ <?= e($course->duration) ?> hours
                         </span>
@@ -80,7 +80,7 @@
                                                     <div style="flex-grow: 1;">
                                                         <span class="card-desc">📄 <?= e($lesson->title) ?></span>
                                                     </div>
-                                                    <?php if ($lesson->duration): ?>
+                                                    <?php if (isset($lesson->duration) && $lesson->duration): ?>
                                                         <span class="badge badge-default">
                                                             <?= e($lesson->duration) ?> min
                                                         </span>
@@ -104,26 +104,18 @@
                     <img src="<?= url($course->thumbnail) ?>" alt="<?= e($course->title) ?>" style="width: 100%; height: auto; border-radius: var(--radius-lg); margin-bottom: var(--space-4);">
                 <?php endif; ?>
                 
-                <?php if ($isEnrolled): ?>
-                    <a href="<?= url('/learn/course/' . $course->id) ?>" class="btn btn-primary" style="width: 100%; margin-bottom: var(--space-3);">
-                        ▶️ Continue Learning
-                    </a>
-                <?php elseif ($canEnroll): ?>
-                    <form action="<?= url('/enrollments/enroll') ?>" method="POST">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="course_id" value="<?= $course->id ?>">
-                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: var(--space-3);">
-                            ➕ Enroll in Course
-                        </button>
-                    </form>
-                <?php endif; ?>
-
                 <?php
                 $session = \App\Core\Application::getInstance()->getSession();
                 $db = \App\Core\Application::getInstance()->getDatabase();
                 $auth = new \App\Core\Auth($session, $db);
-                if ($auth->hasRole(['admin', 'trainer'])):
+
+                // Check user role
+                $isInstructor = $auth->hasRole(['super_admin', 'admin', 'program_manager', 'trainer']);
+                $isLearner = $auth->hasRole(['learner']);
                 ?>
+
+                <?php if ($isInstructor): ?>
+                    <!-- Instructor/Admin Actions -->
                     <div style="display: flex; flex-direction: column; gap: var(--space-3);">
                         <a href="<?= url('/courses/' . $course->id . '/edit') ?>" class="btn btn-secondary">
                             ✏️ Edit Course
@@ -131,7 +123,33 @@
                         <a href="<?= url('/courses/' . $course->id . '/builder') ?>" class="btn btn-secondary">
                             🏗️ Course Builder
                         </a>
+                        <?php if ($course->status === 'draft'): ?>
+                            <form action="<?= url('/courses/' . $course->id . '/publish') ?>" method="POST" style="margin: 0;">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    🚀 Publish Course
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                        <a href="<?= url('/enrollments/bulk-enroll/' . $course->id) ?>" class="btn btn-primary">
+                            👥 Manage Enrollments
+                        </a>
                     </div>
+                <?php elseif ($isLearner): ?>
+                    <!-- Learner Actions -->
+                    <?php if ($isEnrolled): ?>
+                        <a href="<?= url('/learn/course/' . $course->id) ?>" class="btn btn-primary" style="width: 100%; margin-bottom: var(--space-3);">
+                            ▶️ Continue Learning
+                        </a>
+                    <?php elseif ($canEnroll && $course->status === 'published'): ?>
+                        <form action="<?= url('/enrollments/enroll') ?>" method="POST">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="course_id" value="<?= $course->id ?>">
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: var(--space-3);">
+                                ➕ Enroll in Course
+                            </button>
+                        </form>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
 

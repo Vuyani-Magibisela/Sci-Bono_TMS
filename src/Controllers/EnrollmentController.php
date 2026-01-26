@@ -61,7 +61,7 @@ class EnrollmentController extends Controller
             $this->redirect('/enrollments/my-courses');
         } else {
             $this->session()->error($result['message']);
-            $this->back();
+            $this->redirect('/courses/' . $courseId);
         }
     }
 
@@ -181,6 +181,15 @@ class EnrollmentController extends Controller
     public function bulkEnroll(): void
     {
         $courseId = (int)$this->input('course_id');
+        $method = $this->input('method', 'select');
+
+        // Check which method: 'select' (multi-select) or 'csv' (file upload)
+        if ($method === 'csv') {
+            $this->bulkEnrollFromCsv($courseId);
+            return;
+        }
+
+        // Multi-select method
         $userIds = $this->input('user_ids', []);
 
         // If user_ids is a string (comma-separated), convert to array
@@ -191,7 +200,7 @@ class EnrollmentController extends Controller
 
         if (empty($userIds)) {
             $this->session()->error('No users selected for enrollment.');
-            $this->back();
+            $this->redirect("/enrollments/bulk-enroll/$courseId");
             return;
         }
 
@@ -203,6 +212,166 @@ class EnrollmentController extends Controller
             $this->session()->error($result['message']);
         }
 
+        $this->redirect("/enrollments/course-roster/$courseId");
+    }
+
+    /**
+     * Process bulk enrollment from CSV file
+     */
+    private function bulkEnrollFromCsv(int $courseId): void
+    {
+        // Check if file was uploaded
+        if (!isset($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+            $this->session()->error('Please upload a valid CSV file.');
+            $this->redirect("/enrollments/bulk-enroll/$courseId");
+            return;
+        }
+
+        $file = $_FILES['csv_file'];
+        $createAccounts = (bool)$this->input('create_accounts', false);
+
+        // Validate file type
+        $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        if ($fileExt !== 'csv') {
+            $this->session()->error('Only CSV files are allowed.');
+            $this->redirect("/enrollments/bulk-enroll/$courseId");
+            return;
+        }
+
+        // Parse CSV file
+        $csvData = [];
+        if (($handle = fopen($file['tmp_name'], 'r')) !== false) {
+            // Read header row
+            $headers = fgetcsv($handle);
+            if (!$headers) {
+                $this->session()->error('CSV file is empty or invalid.');
+                fclose($handle);
+                $this->redirect("/enrollments/bulk-enroll/$courseId");
+                return;
+            }
+
+            // Normalize headers (lowercase, trim)
+            $headers = array_map(fn($h) => strtolower(trim($h)), $headers);
+
+            // Validate required columns
+            $requiredColumns = ['email', 'first_name', 'last_name'];
+            $missingColumns = array_diff($requiredColumns, $headers);
+            if (!empty($missingColumns)) {
+                $this->session()->error('CSV missing required columns: ' . implode(', ', $missingColumns));
+                fclose($handle);
+                $this->redirect("/enrollments/bulk-enroll/$courseId");
+                return;
+            }
+
+            // Read data rows
+            while (($row = fgetcsv($handle)) !== false) {
+                if (count($row) === count($headers)) {
+                    $csvData[] = array_combine($headers, $row);
+                }
+            }
+            fclose($handle);
+        } else {
+            $this->session()->error('Failed to read CSV file.');
+            $this->redirect("/enrollments/bulk-enroll/$courseId");
+            return;
+        }
+
+        if (empty($csvData)) {
+            $this->session()->error('No valid data found in CSV file.');
+            $this->redirect("/enrollments/bulk-enroll/$courseId");
+            return;
+        }
+
+        // Process enrollments
+        $db = $this->app()->getDatabase();
+        $userRepo = new UserRepository($db);
+
+        $enrolled = 0;
+        $created = 0;
+        $skipped = 0;
+        $errors = [];
+
+        foreach ($csvData as $index => $row) {
+            $rowNum = $index + 2; // +2 because: +1 for header, +1 for 1-based indexing
+            $email = trim($row['email'] ?? '');
+            $firstName = trim($row['first_name'] ?? '');
+            $lastName = trim($row['last_name'] ?? '');
+
+            // Validate row data
+            if (empty($email) || empty($firstName) || empty($lastName)) {
+                $errors[] = "Row $rowNum: Missing required fields";
+                continue;
+            }
+
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = "Row $rowNum: Invalid email address: $email";
+                continue;
+            }
+
+            // Find or create user
+            $user = $userRepo->findByEmail($email);
+
+            if (!$user && $createAccounts) {
+                // Create new user account
+                try {
+                    // Generate random password
+                    $password = bin2hex(random_bytes(8));
+
+                    $userId = $userRepo->create([
+                        'email' => $email,
+                        'first_name' => $firstName,
+                        'last_name' => $lastName,
+                        'password' => password_hash($password, PASSWORD_DEFAULT),
+                        'status' => 'active'
+                    ]);
+
+                    // TODO: Send welcome email with password (when SMTP is configured)
+                    // For now, just log that account was created
+                    $created++;
+
+                    // Enroll the new user
+                    $result = $this->enrollmentService->enrollUser($userId, $courseId, true);
+                    if ($result['success']) {
+                        $enrolled++;
+                    } else {
+                        $errors[] = "Row $rowNum ($email): " . $result['message'];
+                    }
+                } catch (\Exception $e) {
+                    $errors[] = "Row $rowNum ($email): Failed to create account - " . $e->getMessage();
+                }
+            } elseif ($user) {
+                // Enroll existing user
+                $result = $this->enrollmentService->enrollUser($user['id'], $courseId, true);
+                if ($result['success']) {
+                    $enrolled++;
+                } else {
+                    if (str_contains($result['message'], 'already enrolled')) {
+                        $skipped++;
+                    } else {
+                        $errors[] = "Row $rowNum ($email): " . $result['message'];
+                    }
+                }
+            } else {
+                // User doesn't exist and create_accounts is false
+                $errors[] = "Row $rowNum ($email): User not found. Check 'Create accounts' to auto-create users.";
+            }
+        }
+
+        // Build success message
+        $message = "CSV processed: Enrolled $enrolled users";
+        if ($created > 0) {
+            $message .= ", Created $created new accounts";
+        }
+        if ($skipped > 0) {
+            $message .= ", Skipped $skipped (already enrolled)";
+        }
+        if (!empty($errors)) {
+            $message .= ". " . count($errors) . " errors occurred.";
+            // Store errors in session for display
+            $this->session()->set('csv_errors', $errors);
+        }
+
+        $this->session()->success($message);
         $this->redirect("/enrollments/course-roster/$courseId");
     }
 

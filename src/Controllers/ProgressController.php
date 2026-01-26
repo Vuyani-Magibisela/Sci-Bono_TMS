@@ -44,6 +44,8 @@ class ProgressController extends Controller
             $this->enrollmentRepository,
             $courseRepository,
             $userRepository,
+            $this->progressRepository,
+            $db,
             $auth
         );
     }
@@ -140,6 +142,33 @@ class ProgressController extends Controller
     /**
      * API: Save lesson notes
      */
+    /**
+     * Save lesson notes (Form submission)
+     */
+    public function saveNotes(): void
+    {
+        $enrollmentId = (int)$this->input('enrollment_id');
+        $lessonId = (int)$this->input('lesson_id');
+        $notes = $this->input('notes', '');
+
+        if (!$enrollmentId || !$lessonId) {
+            $this->session()->error('Missing required parameters.');
+            $this->back();
+            return;
+        }
+
+        $result = $this->progressService->saveNotes($enrollmentId, $lessonId, $notes);
+
+        if ($result['success']) {
+            $this->session()->success('Notes saved successfully!');
+        } else {
+            $this->session()->error($result['message']);
+        }
+
+        // Redirect back to the lesson page
+        $this->redirect('/learn/lesson/' . $lessonId);
+    }
+
     public function apiSaveNotes(): void
     {
         $enrollmentId = (int)$this->input('enrollment_id');

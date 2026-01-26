@@ -74,7 +74,7 @@ class FileService
         $this->uploadDir = __DIR__ . '/../../public/uploads/';
 
         if (!is_dir($this->uploadDir)) {
-            mkdir($this->uploadDir, 0755, true);
+            @mkdir($this->uploadDir, 0755, true);
         }
     }
 
@@ -109,8 +109,16 @@ class FileService
         $filename = uniqid() . '_' . time() . '.' . $ext;
         $targetDir = $this->uploadDir . $subDir;
 
+        // Ensure target directory exists
         if (!is_dir($targetDir)) {
-            mkdir($targetDir, 0755, true);
+            if (!@mkdir($targetDir, 0775, true)) {
+                return ['success' => false, 'message' => 'Failed to create upload directory.'];
+            }
+        }
+
+        // Check if directory is writable
+        if (!is_writable($targetDir)) {
+            return ['success' => false, 'message' => 'Upload directory is not writable. Please check permissions.'];
         }
 
         $targetPath = $targetDir . '/' . $filename;
@@ -119,6 +127,9 @@ class FileService
         $moveFunc = (php_sapi_name() === 'cli') ? 'rename' : 'move_uploaded_file';
 
         if ($moveFunc($file['tmp_name'], $targetPath)) {
+            // Set file permissions
+            @chmod($targetPath, 0664);
+
             // Return public path with additional metadata
             $publicPath = '/uploads/' . ($subDir ? $subDir . '/' : '') . $filename;
             return [
@@ -130,7 +141,14 @@ class FileService
             ];
         }
 
-        return ['success' => false, 'message' => 'Failed to move uploaded file.'];
+        // Provide detailed error message
+        $error = error_get_last();
+        $errorMsg = 'Failed to move uploaded file.';
+        if ($error) {
+            $errorMsg .= ' Error: ' . $error['message'];
+        }
+
+        return ['success' => false, 'message' => $errorMsg];
     }
 
     /**

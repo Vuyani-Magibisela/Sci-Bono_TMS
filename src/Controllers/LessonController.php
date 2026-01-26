@@ -26,7 +26,7 @@ class LessonController extends Controller
     public function store(): void
     {
         $data = $this->all();
-        
+
         $validator = new Validator($data, [
             'module_id' => 'required|numeric',
             'title' => 'required|min:3|max:255',
@@ -34,11 +34,23 @@ class LessonController extends Controller
         ]);
 
         if ($validator->fails()) {
-            $this->json(['success' => false, 'errors' => $validator->errors()], 422);
+            $this->session()->flash('errors', $validator->errors());
+            $this->session()->error('Please fix the validation errors.');
+            $this->back();
             return;
         }
 
         try {
+            // Get module to find course_id for redirect
+            $moduleRepo = new \App\Repositories\ModuleRepository($this->db());
+            $module = $moduleRepo->findById($data['module_id']);
+
+            if (!$module) {
+                $this->session()->error('Module not found.');
+                $this->back();
+                return;
+            }
+
             $slug = str_slug($data['title']) . '-' . time(); // Ensure unique slug
 
             $lessonId = $this->lessonRepository->create([
@@ -49,13 +61,11 @@ class LessonController extends Controller
                 'is_preview' => isset($data['is_preview']) ? 1 : 0
             ]);
 
-            $this->json([
-                'success' => true, 
-                'message' => 'Lesson created successfully.', 
-                'lesson' => $this->lessonRepository->findById($lessonId)
-            ]);
+            $this->session()->success('Lesson created successfully.');
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         } catch (\Exception $e) {
-            $this->json(['success' => false, 'message' => 'Failed to create lesson: ' . $e->getMessage()], 500);
+            $this->session()->error('Failed to create lesson: ' . $e->getMessage());
+            $this->back();
         }
     }
 
@@ -65,13 +75,32 @@ class LessonController extends Controller
     public function update(int $id): void
     {
         $data = $this->all();
-        
+
+        // Get lesson and module to find course_id for redirect
+        $lesson = $this->lessonRepository->findById($id);
+        if (!$lesson) {
+            $this->session()->error('Lesson not found.');
+            $this->back();
+            return;
+        }
+
+        $moduleRepo = new \App\Repositories\ModuleRepository($this->db());
+        $module = $moduleRepo->findById($lesson['module_id']);
+
+        if (!$module) {
+            $this->session()->error('Module not found.');
+            $this->back();
+            return;
+        }
+
         $validator = new Validator($data, [
             'title' => 'required|min:3|max:255'
         ]);
 
         if ($validator->fails()) {
-            $this->json(['success' => false, 'errors' => $validator->errors()], 422);
+            $this->session()->flash('errors', $validator->errors());
+            $this->session()->error('Please fix the validation errors.');
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
             return;
         }
 
@@ -87,9 +116,11 @@ class LessonController extends Controller
 
             $this->lessonRepository->update($id, $updateData);
 
-            $this->json(['success' => true, 'message' => 'Lesson updated successfully.']);
+            $this->session()->success('Lesson updated successfully.');
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         } catch (\Exception $e) {
-            $this->json(['success' => false, 'message' => 'Failed to update lesson.'], 500);
+            $this->session()->error('Failed to update lesson: ' . $e->getMessage());
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         }
     }
 
@@ -98,11 +129,30 @@ class LessonController extends Controller
      */
     public function destroy(int $id): void
     {
+        // Get lesson and module to find course_id for redirect
+        $lesson = $this->lessonRepository->findById($id);
+        if (!$lesson) {
+            $this->session()->error('Lesson not found.');
+            $this->back();
+            return;
+        }
+
+        $moduleRepo = new \App\Repositories\ModuleRepository($this->db());
+        $module = $moduleRepo->findById($lesson['module_id']);
+
+        if (!$module) {
+            $this->session()->error('Module not found.');
+            $this->back();
+            return;
+        }
+
         try {
             $this->lessonRepository->delete($id);
-            $this->json(['success' => true, 'message' => 'Lesson deleted successfully.']);
+            $this->session()->success('Lesson deleted successfully.');
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         } catch (\Exception $e) {
-            $this->json(['success' => false, 'message' => 'Failed to delete lesson.'], 500);
+            $this->session()->error('Failed to delete lesson: ' . $e->getMessage());
+            $this->redirect('/courses/' . $module['course_id'] . '/builder');
         }
     }
 
