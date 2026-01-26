@@ -46,6 +46,13 @@ class Request
     private array $post;
 
     /**
+     * Cached JSON body
+     *
+     * @var array|null
+     */
+    private ?array $jsonBody = null;
+
+    /**
      * Uploaded files
      *
      * @var array
@@ -205,7 +212,7 @@ class Request
     }
 
     /**
-     * Get input parameter (GET or POST)
+     * Get input parameter (GET, POST, or JSON body)
      *
      * @param string $key Parameter name
      * @param mixed $default Default value
@@ -213,7 +220,24 @@ class Request
      */
     public function input(string $key, $default = null)
     {
-        return $this->post[$key] ?? $this->get[$key] ?? $default;
+        // Check POST, then GET, then JSON body
+        if (isset($this->post[$key])) {
+            return $this->post[$key];
+        }
+
+        if (isset($this->get[$key])) {
+            return $this->get[$key];
+        }
+
+        // Check JSON body for JSON requests
+        if ($this->isJson()) {
+            $jsonBody = $this->getJsonBody();
+            if (isset($jsonBody[$key])) {
+                return $jsonBody[$key];
+            }
+        }
+
+        return $default;
     }
 
     /**
@@ -223,6 +247,11 @@ class Request
      */
     public function all(): array
     {
+        // For JSON requests, merge JSON body data
+        if ($this->isJson()) {
+            return array_merge($this->get, $this->post, $this->getJsonBody());
+        }
+
         return array_merge($this->get, $this->post);
     }
 
@@ -405,8 +434,13 @@ class Request
      */
     public function getJsonBody(): array
     {
-        $body = file_get_contents('php://input');
-        return json_decode($body, true) ?? [];
+        // Cache the JSON body since php://input can only be read once
+        if ($this->jsonBody === null) {
+            $body = file_get_contents('php://input');
+            $this->jsonBody = json_decode($body, true) ?? [];
+        }
+
+        return $this->jsonBody;
     }
 
     /**

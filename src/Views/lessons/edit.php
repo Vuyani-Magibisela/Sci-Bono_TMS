@@ -111,7 +111,7 @@
 <!-- SortableJS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
 <script>
-    // Set base URL for lesson editor
-    window.BASE_URL = '<?= url('') ?>';
+    // Set base URL for lesson editor (without trailing slash)
+    window.BASE_URL = '<?= rtrim(url(''), '/') ?>';
 </script>
 <script src="<?= asset('js/lesson_editor.js') ?>"></script>
